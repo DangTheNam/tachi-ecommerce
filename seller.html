@@ -44,7 +44,7 @@
     .card{border-color:#e5ece6;border-radius:16px;box-shadow:var(--shadow)}
     .card-pad{padding:19px}
     .card-title h2,.page-header h1{color:#284b41}
-    .link{color:#2c796b}
+    .link{color:#2c796b}.link.danger{color:#c44449}
     .quick-stats{padding:18px 8px}
     .quick-stat strong{color:#287d70}
     .sales-metrics{border-radius:11px;border-color:#e5ece6}
@@ -112,9 +112,11 @@
   <script>
     let inventory=[];
     const fmt=n=>new Intl.NumberFormat("vi-VN").format(n)+"₫";
-    let activePage="overview",currentSeller=null,currentShop=null;
+    let activePage="overview",previousPage="overview",currentSeller=null,currentShop=null,editingProductId=null;
     function notify(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2500)}
-    function go(page){if(!currentShop)return;activePage=page;document.querySelectorAll(".side-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));render()}
+    function updateActiveNavigation(page){document.querySelectorAll(".side-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(page==="edit-product"?"products":page)))}
+    function go(page){if(!currentShop)return;if(page!==activePage)previousPage=activePage;activePage=page;updateActiveNavigation(page);render()}
+    function goBack(){if(!currentShop)return;let destination=previousPage||"products";if(destination==="edit-product")destination="products";previousPage=activePage;activePage=destination;editingProductId=null;updateActiveNavigation(destination);render()}
     function dashboard(){return `<div class="dashboard-grid"><div class="main-column">
       <section class="card quick-stats">${[["0","Chờ lấy hàng"],["0","Đang xử lý"],["0","Trả hàng / Hoàn tiền"],["0","Sản phẩm bị khóa"]].map(x=>`<div class="quick-stat"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join("")}</section>
       <section class="card card-pad"><div class="card-title"><h2>Phân tích bán hàng</h2><small>Hôm nay · Dữ liệu cập nhật lúc 09:00</small><button class="link" onclick="go('analytics')">Xem báo cáo ›</button></div><div class="sales-metrics">${[["Doanh số","2.450.000₫"],["Lượt truy cập","1.286"],["Lượt xem sản phẩm","3.840"],["Đơn hàng","18"],["Tỷ lệ chuyển đổi","3,2%"]].map((x,i)=>`<div class="metric"><small>${x[0]} ⓘ</small><strong>${x[1]}</strong><em class="good">${i===0?"↑ 12,8%":"↑ 4,6%"} so với hôm qua</em></div>`).join("")}</div></section>
@@ -126,13 +128,61 @@
     function recommendation(icon,title,text,label,page){return `<article class="recommendation"><h3>${icon} ${title}</h3><p>${text}</p><div class="row"><span class="hint">Gợi ý cho shop</span><button onclick="go('${page}')">${label}</button></div>${page==="add-product"?'<div class="tiny-progress"><i></i></div>':""}</article>`}
     function productsPage(){return `<div class="page-header"><h1>Sản phẩm của shop</h1><button class="primary" onclick="go('add-product')">＋ Thêm sản phẩm</button></div><section class="card page-box"><div class="toolbar"><input placeholder="Tìm tên sản phẩm..." oninput="filterProducts(this.value)"><select onchange="filterStatus(this.value)"><option value="">Tất cả trạng thái</option><option>Đang bán</option><option>Hết hàng</option></select><button class="secondary" onclick="notify('Đã tải danh sách sản phẩm')">Xuất danh sách</button></div><table class="data-table"><thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="productRows">${productRows(inventory)}</tbody></table></section>`}
     function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
-    function productRows(list){return list.map(p=>`<tr><td><span class="product-thumb">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="">`:escapeHtml(p.icon||"📦")}</span>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td><span class="status ${p.status==="Đang bán"?"ok":""}">${escapeHtml(p.status)}</span></td><td><button class="link" onclick="notify('Đang mở chỉnh sửa sản phẩm')">Sửa</button></td></tr>`).join("")||'<tr><td colspan="6">Chưa có sản phẩm nào trong shop.</td></tr>'}
+    function productRows(list){return list.map(p=>`<tr><td><span class="product-thumb">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="">`:escapeHtml(p.icon||"📦")}</span>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td><span class="status ${p.status==="Đang bán"?"ok":""}">${escapeHtml(p.status)}</span></td><td><button class="link" onclick="editProduct(${escapeHtml(JSON.stringify(p.id))})">Sửa</button><button class="link danger" onclick="deleteProduct(${escapeHtml(JSON.stringify(p.id))})">Xóa</button></td></tr>`).join("")||'<tr><td colspan="6">Chưa có sản phẩm nào trong shop.</td></tr>'}
     function filterProducts(value){const filtered=inventory.filter(p=>p.name.toLowerCase().includes(value.toLowerCase()));document.getElementById("productRows").innerHTML=productRows(filtered)}
     function filterStatus(value){const filtered=inventory.filter(p=>!value||p.status===value);document.getElementById("productRows").innerHTML=productRows(filtered)}
-    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="go('products')">← Danh sách sản phẩm</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục *</label><select id="pCategory"><option>Thời trang</option><option>Điện tử</option><option>Nhà cửa</option><option>Làm đẹp</option><option>Thực phẩm</option></select></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImage">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn ảnh sản phẩm <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label></div><small class="hint">Ảnh tối đa 5 MB.</small></div></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
+    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục *</label><select id="pCategory"><option>Thời trang</option><option>Điện tử</option><option>Nhà cửa</option><option>Làm đẹp</option><option>Thực phẩm</option><option>Khác</option></select></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImage">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn ảnh sản phẩm <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label></div><small class="hint">Ảnh tối đa 5 MB.</small></div></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
+    function editProductPage(){
+      const product=inventory.find(item=>String(item.id)===String(editingProductId));
+      if(!product){editingProductId=null;return productsPage()}
+      const categories=[...new Set(["Thời trang","Điện tử","Nhà cửa","Làm đẹp","Thực phẩm","Khác",product.category].filter(Boolean))];
+      return `<div class="page-header"><h1>Chỉnh sửa sản phẩm</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" value="${escapeHtml(product.name)}"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục *</label><select id="pCategory">${categories.map(category=>`<option value="${escapeHtml(category)}" ${category===product.category?"selected":""}>${escapeHtml(category)}</option>`).join("")}</select></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required value="${Number(product.price)}"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required value="${Number(product.stock)}"></div><div class="field"><label for="pImage">Thay ảnh sản phẩm</label><div class="upload"><label>＋ Chọn ảnh mới <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><small class="hint">${product.image_url?`Ảnh hiện tại: <a href="${escapeHtml(product.image_url)}" target="_blank" rel="noopener noreferrer">Xem ảnh</a>. `:""}Chọn ảnh mới nếu muốn thay, tối đa 5 MB.</small></div></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000">${escapeHtml(product.description||"")}</textarea></div><button class="primary">Lưu thay đổi</button></form></section>`;
+    }
+    function editProduct(id){
+      const product=inventory.find(item=>String(item.id)===String(id));
+      if(!product){notify("Không tìm thấy sản phẩm cần sửa.");return}
+      editingProductId=product.id;
+      go("edit-product");
+    }
+    async function deleteProduct(id){
+      const product=inventory.find(item=>String(item.id)===String(id));
+      if(!product){notify("Không tìm thấy sản phẩm cần xóa.");return}
+      if(!window.confirm(`Xóa sản phẩm "${product.name}"? Sản phẩm sẽ bị gỡ khỏi trang bán hàng.`))return;
+      try{
+        const {error}=await supabaseClient.from("products").delete().eq("id",product.id).eq("seller_id",currentSeller.id).select("id").single();
+        if(error)throw error;
+        inventory=inventory.filter(item=>String(item.id)!==String(product.id));
+        if(String(editingProductId)===String(product.id))editingProductId=null;
+        const imagePath=productImageStoragePath(product.image_url);
+        const cleanupWarning=imagePath?!await removeProductImage(imagePath,"Không thể dọn ảnh sau khi xóa sản phẩm:"):false;
+        if(activePage==="edit-product"){activePage="products";updateActiveNavigation(activePage)}
+        render();
+        notify(cleanupWarning?"Đã xóa sản phẩm, nhưng chưa dọn được ảnh.":"Đã xóa sản phẩm khỏi Cloud.");
+      }catch(error){console.error("Không thể xóa sản phẩm:",error);notify("Xóa sản phẩm thất bại: "+(error.message||"Hãy kiểm tra kết nối và cấu hình Supabase."))}
+    }
+    function productImageStoragePath(url){
+      try{
+        const imageUrl=new URL(url);
+        const projectOrigin=new URL(SUPABASE_URL).origin;
+        const prefix="/storage/v1/object/public/product-images/";
+        if(imageUrl.origin!==projectOrigin||!imageUrl.pathname.startsWith(prefix))return null;
+        const path=decodeURIComponent(imageUrl.pathname.slice(prefix.length));
+        return path.startsWith(`${currentSeller.id}/`)?path:null;
+      }catch(error){return null}
+    }
+    async function removeProductImage(path,context){
+      try{
+        const {error}=await supabaseClient.storage.from("product-images").remove([path]);
+        if(error)throw error;
+        return true;
+      }catch(error){console.error(context,error);return false}
+    }
     async function publishProduct(e){
       e.preventDefault();
       if(!currentSeller||!currentShop){notify("Phiên người bán chưa sẵn sàng. Vui lòng tải lại trang.");return}
+      const isEditing=editingProductId!==null;
+      const existingProduct=isEditing?inventory.find(item=>String(item.id)===String(editingProductId)):null;
+      if(isEditing&&!existingProduct){notify("Không tìm thấy sản phẩm cần sửa.");go("products");return}
       const name=document.getElementById("pName").value.trim();
       const price=Number(document.getElementById("pPrice").value);
       const stock=Number(document.getElementById("pStock").value);
@@ -140,22 +190,31 @@
       const description=document.getElementById("pDescription").value.trim();
       const file=document.getElementById("pImage").files[0];
       const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
-      if(!file||!extensions[file.type]){notify("Chọn ảnh JPG, PNG, WebP hoặc GIF để đăng sản phẩm.");return}
-      if(file.size>5*1024*1024){notify("Ảnh sản phẩm không được vượt quá 5 MB.");return}
-      const objectPath=`${currentSeller.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
+      if(!isEditing&&!file){notify("Chọn ảnh sản phẩm trước khi đăng.");return}
+      if(file&&!extensions[file.type]){notify("Chọn ảnh JPG, PNG, WebP hoặc GIF.");return}
+      if(file&&file.size>5*1024*1024){notify("Ảnh sản phẩm không được vượt quá 5 MB.");return}
       const storage=supabaseClient.storage.from("product-images");
+      let uploadedPath=null;
       try{
-        const {data:uploaded,error:uploadError}=await storage.upload(objectPath,file,{cacheControl:"3600",contentType:file.type,upsert:false});
-        if(uploadError)throw uploadError;
-        const {data:{publicUrl}}=storage.getPublicUrl(uploaded.path);
-        const {data:product,error}=await supabaseClient.from("products").insert({
-          name,price,category,image_url:publicUrl,stock,seller_name:currentShop.name,
-          seller_id:currentSeller.id,description
-        }).select().single();
+        let imageUrl=existingProduct?existingProduct.image_url:"";
+        if(file){
+          const objectPath=`${currentSeller.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
+          const {data:uploaded,error:uploadError}=await storage.upload(objectPath,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+          if(uploadError)throw uploadError;
+          uploadedPath=uploaded.path;
+          imageUrl=storage.getPublicUrl(uploaded.path).data.publicUrl;
+        }
+        const values={name,price,category,image_url:imageUrl,stock,seller_name:currentShop.name,description};
+        const {data:product,error}=isEditing
+          ?await supabaseClient.from("products").update(values).eq("id",editingProductId).eq("seller_id",currentSeller.id).select().single()
+          :await supabaseClient.from("products").insert({...values,seller_id:currentSeller.id}).select().single();
         if(error){
-          const {error:cleanupError}=await storage.remove([uploaded.path]);
-          if(cleanupError)console.error("Không thể dọn ảnh sau khi đăng sản phẩm thất bại:",cleanupError);
           throw error;
+        }
+        let cleanupWarning=false;
+        if(isEditing&&file){
+          const oldImagePath=productImageStoragePath(existingProduct.image_url);
+          if(oldImagePath)cleanupWarning=!await removeProductImage(oldImagePath,"Không thể dọn ảnh cũ sau khi thay ảnh sản phẩm:");
         }
         inventory.unshift({
           ...product,
@@ -167,9 +226,15 @@
           icon:"📦",
           status:Number(product.stock)>0?"Đang bán":"Hết hàng"
         });
-        notify("Đã đăng sản phẩm lên Cloud.");
+        inventory=inventory.filter((item,index)=>index===0||String(item.id)!==String(product.id));
+        editingProductId=null;
+        notify(cleanupWarning?"Đã cập nhật sản phẩm, nhưng chưa dọn được ảnh cũ.":"Đã "+(isEditing?"cập nhật":"đăng")+" sản phẩm lên Cloud.");
         go("products");
-      }catch(error){console.error("Không thể đăng sản phẩm:",error);notify("Đăng sản phẩm thất bại: "+(error.message||"Hãy kiểm tra kết nối và cấu hình Supabase."))}
+      }catch(error){
+        if(uploadedPath)await removeProductImage(uploadedPath,"Không thể dọn ảnh mới sau khi lưu sản phẩm thất bại:");
+        console.error("Không thể "+(isEditing?"cập nhật":"đăng")+" sản phẩm:",error);
+        notify((isEditing?"Cập nhật":"Đăng")+" sản phẩm thất bại: "+(error.message||"Hãy kiểm tra kết nối và cấu hình Supabase."));
+      }
     }
     async function initCloudData(){
       const {data:cloudProducts,error}=await supabaseClient.from("products").select("*").eq("seller_id",currentSeller.id).order("created_at",{ascending:false});
@@ -236,7 +301,7 @@
     function selectChat(id){selectedChat=id;const content=document.getElementById("chatContent");const rows=document.getElementById("chatConversations");if(content)content.innerHTML=id?chatConversation():chatEmpty();if(rows)rows.innerHTML=chatRows(chats);if(id){setTimeout(()=>{const input=document.getElementById("chatReply");if(input)input.focus()},0)}}
     function chatConversation(){const chat=chats.find(item=>item.id===selectedChat)||chats[0];return `<div class="chat-conversation"><div class="chat-conversation-head"><div class="chat-avatar ${chat.type}">${chat.avatar}</div><div><strong>${chat.name}</strong><small>Đang hoạt động</small></div></div><div class="chat-message-list" id="chatMessageList"><div class="message-row"><div class="message-bubble">Xin chào, tôi cần tư vấn về sản phẩm này.<span class="message-time">09:30</span></div></div><div class="message-row mine"><div class="message-bubble">Chào bạn! Shop Nhà Mây có thể hỗ trợ bạn.<span class="message-time">09:31</span></div></div></div><div class="chat-composer"><button title="Đính kèm">⌕</button><button title="Thêm">＋</button><input id="chatReply" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter')sendChatReply()"><button class="send-chat" onclick="sendChatReply()">Gửi</button></div></div>`}
     function sendChatReply(){const input=document.getElementById("chatReply");if(!input)return;const text=input.value.trim();if(!text)return;const area=document.getElementById("chatMessageList");const bubble=document.createElement("div");bubble.className="message-row mine";bubble.innerHTML='<div class="message-bubble"></div>';bubble.querySelector(".message-bubble").textContent=text;const time=document.createElement("span");time.className="message-time";time.textContent="Vừa xong";bubble.querySelector(".message-bubble").appendChild(time);area.appendChild(bubble);input.value="";area.scrollTop=area.scrollHeight}
-    function render(){const page=document.getElementById("page");const sidebar=document.querySelector(".sidebar");sidebar.hidden=!currentShop;document.getElementById("notices").hidden=!currentShop;if(!currentShop){page.innerHTML=shopSetupPage();return}const workspace=document.querySelector(".workspace");workspace.classList.toggle("chat-mode",activePage==="chat");if(activePage==="overview")page.innerHTML=dashboard();else if(activePage==="products")page.innerHTML=productsPage();else if(activePage==="add-product")page.innerHTML=addProductPage();else if(activePage==="orders")page.innerHTML=ordersPage();else if(activePage==="shop")page.innerHTML=shopPage();else if(activePage==="boost")page.innerHTML=boostPage();else if(activePage==="marketing")page.innerHTML=marketingPage();else if(activePage==="analytics")page.innerHTML=analyticsPage();else if(activePage==="chat")page.innerHTML=chatPage()}
+    function render(){const page=document.getElementById("page");const sidebar=document.querySelector(".sidebar");sidebar.hidden=!currentShop;document.getElementById("notices").hidden=!currentShop;if(!currentShop){page.innerHTML=shopSetupPage();return}const workspace=document.querySelector(".workspace");workspace.classList.toggle("chat-mode",activePage==="chat");if(activePage==="overview")page.innerHTML=dashboard();else if(activePage==="products")page.innerHTML=productsPage();else if(activePage==="add-product")page.innerHTML=addProductPage();else if(activePage==="edit-product")page.innerHTML=editProductPage();else if(activePage==="orders")page.innerHTML=ordersPage();else if(activePage==="shop")page.innerHTML=shopPage();else if(activePage==="boost")page.innerHTML=boostPage();else if(activePage==="marketing")page.innerHTML=marketingPage();else if(activePage==="analytics")page.innerHTML=analyticsPage();else if(activePage==="chat")page.innerHTML=chatPage()}
     async function initSeller(){
       document.body.classList.add("auth-pending");
       try{
