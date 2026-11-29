@@ -183,9 +183,13 @@
     .shop-preview-section h3{margin:0 0 7px;color:#354b41;font-size:10px}
     .shop-preview-coupon-row,.shop-preview-category-row{display:flex;gap:5px}
     .shop-preview-coupon{flex:1;padding:8px 4px;border:1px dashed #ef9974;border-radius:5px;background:#fff7f2;color:#db6b4d;text-align:center;font-size:8px}
-    .shop-preview-product-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-    .shop-preview-product{height:75px;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:#f7f4ee;color:#87968e;font-size:25px}
-    .shop-preview-product img{width:100%;height:100%;object-fit:cover}
+    .shop-preview-product-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}
+    .shop-preview-product{min-width:0;min-height:96px;display:flex;flex-direction:column;overflow:hidden;border-radius:5px;background:#fff;color:#87968e}
+    .shop-preview-product-image{height:48px;flex:none;display:grid;place-items:center;overflow:hidden;background:#f7f4ee;font-size:22px}
+    .shop-preview-product-image img{width:100%;height:100%;object-fit:cover}
+    .shop-preview-product-name{height:20px;overflow:hidden;margin:3px 4px 0;color:#52645a;font-size:7px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+    .shop-preview-product-price{margin:2px 4px 3px;color:#dc694d;font-size:7px;font-weight:700}
+    .shop-preview-empty{grid-column:1/-1;padding:12px 6px;border:1px dashed #dce5de;border-radius:5px;color:#829087;text-align:center;font-size:8px}
     .shop-preview-category{flex:1;padding:8px 2px;border-radius:6px;background:#f1f7f1;color:#4f8065;text-align:center;font-size:8px}
     .shop-preview-awards{display:flex;justify-content:space-around;gap:4px;color:#b48645;font-size:8px;text-align:center}
     .shop-preview-banner{max-height:90px;display:block;width:100%;object-fit:cover;border-radius:5px}
@@ -259,6 +263,23 @@
   <script>
     let inventory=[];
     const fmt=n=>new Intl.NumberFormat("vi-VN").format(n)+"₫";
+    const productCategoryGroups=[
+      {label:"Điện tử",options:["Điện tử","Điện thoại","Máy tính bảng","Laptop","Phụ kiện điện thoại","Tai nghe","Đồng hồ thông minh"]},
+      {label:"Thời trang",options:["Thời trang","Quần áo","Giày dép","Túi xách","Phụ kiện thời trang"]},
+      {label:"Nhà cửa",options:["Nhà cửa","Đồ gia dụng","Nội thất","Trang trí nhà cửa"]},
+      {label:"Làm đẹp",options:["Làm đẹp","Chăm sóc da","Trang điểm"]},
+      {label:"Mẹ & Bé",options:["Mẹ & Bé","Đồ sơ sinh","Đồ chơi trẻ em"]},
+      {label:"Thực phẩm",options:["Thực phẩm","Đồ ăn","Đồ uống"]},
+      {label:"Ô tô",options:["Ô tô","Phụ kiện ô tô"]},
+      {label:"Thú cưng",options:["Thú cưng","Đồ dùng thú cưng"]},
+      {label:"Khác",options:["Sách & VPP","Khác"]}
+    ];
+    function productCategoryOptions(selectedCategory=""){
+      const hasSelected=productCategoryGroups.some(group=>group.options.includes(selectedCategory));
+      const placeholder=selectedCategory?"":'<option value="" selected disabled>Chọn danh mục sản phẩm</option>';
+      const extra=selectedCategory&&!hasSelected?`<option value="${escapeHtml(selectedCategory)}" selected>${escapeHtml(selectedCategory)}</option>`:"";
+      return placeholder+extra+productCategoryGroups.map(group=>`<optgroup label="${escapeHtml(group.label)}">${group.options.map(category=>`<option value="${escapeHtml(category)}" ${category===selectedCategory?"selected":""}>${escapeHtml(category)}</option>`).join("")}</optgroup>`).join("");
+    }
     let activePage="overview",previousPage="overview",currentSeller=null,currentShop=null,editingProductId=null,shopDesignView="templates",previewShopTemplateId=null;
     let shopTemplateFilters={category:"all",target:"all",color:"all",sort:"relevant"};
     const shopDesignTemplates=[
@@ -302,13 +323,12 @@
     function productRows(list){return list.map(p=>`<tr><td><span class="product-thumb">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="">`:escapeHtml(p.icon||"📦")}</span>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td><span class="status ${p.status==="Đang bán"?"ok":""}">${escapeHtml(p.status)}</span></td><td><button class="link" onclick="editProduct(${escapeHtml(JSON.stringify(p.id))})">Sửa</button><button class="link danger" onclick="deleteProduct(${escapeHtml(JSON.stringify(p.id))})">Xóa</button></td></tr>`).join("")||'<tr><td colspan="6">Chưa có sản phẩm nào trong shop.</td></tr>'}
     function filterProducts(value){const filtered=inventory.filter(p=>p.name.toLowerCase().includes(value.toLowerCase()));document.getElementById("productRows").innerHTML=productRows(filtered)}
     function filterStatus(value){const filtered=inventory.filter(p=>!value||p.status===value);document.getElementById("productRows").innerHTML=productRows(filtered)}
-    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục *</label><select id="pCategory"><option>Thời trang</option><option>Điện tử</option><option>Nhà cửa</option><option>Làm đẹp</option><option>Thực phẩm</option><option>Khác</option></select></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImage">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn ảnh sản phẩm <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label></div><small class="hint">Ảnh tối đa 5 MB.</small></div></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: Đỏ, Xanh, S, M, L"></textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
+    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions()}</select><small class="hint">Chọn loại cụ thể, ví dụ “Điện thoại”, để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImage">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn ảnh sản phẩm <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label></div><small class="hint">Ảnh tối đa 5 MB.</small></div></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng"></textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
     function editProductPage(){
       const product=inventory.find(item=>String(item.id)===String(editingProductId));
       if(!product){editingProductId=null;return productsPage()}
-      const categories=[...new Set(["Thời trang","Điện tử","Nhà cửa","Làm đẹp","Thực phẩm","Khác",product.category].filter(Boolean))];
       const currentVariants=Array.isArray(product.variants)?product.variants.join(", "):"";
-      return `<div class="page-header"><h1>Chỉnh sửa sản phẩm</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" value="${escapeHtml(product.name)}"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục *</label><select id="pCategory">${categories.map(category=>`<option value="${escapeHtml(category)}" ${category===product.category?"selected":""}>${escapeHtml(category)}</option>`).join("")}</select></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required value="${Number(product.price)}"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required value="${Number(product.stock)}"></div><div class="field"><label for="pImage">Thay ảnh sản phẩm</label><div class="upload"><label>＋ Chọn ảnh mới <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><small class="hint">${product.image_url?`Ảnh hiện tại: <a href="${escapeHtml(product.image_url)}" target="_blank" rel="noopener noreferrer">Xem ảnh</a>. `:""}Chọn ảnh mới nếu muốn thay, tối đa 5 MB.</small></div></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: Đỏ, Xanh, S, M, L">${escapeHtml(currentVariants)}</textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000">${escapeHtml(product.description||"")}</textarea></div><button class="primary">Lưu thay đổi</button></form></section>`;
+      return `<div class="page-header"><h1>Chỉnh sửa sản phẩm</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" value="${escapeHtml(product.name)}"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions(product.category)}</select><small class="hint">Chọn loại cụ thể để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required value="${Number(product.price)}"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required value="${Number(product.stock)}"></div><div class="field"><label for="pImage">Thay ảnh sản phẩm</label><div class="upload"><label>＋ Chọn ảnh mới <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><small class="hint">${product.image_url?`Ảnh hiện tại: <a href="${escapeHtml(product.image_url)}" target="_blank" rel="noopener noreferrer">Xem ảnh</a>. `:""}Chọn ảnh mới nếu muốn thay, tối đa 5 MB.</small></div></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng">${escapeHtml(currentVariants)}</textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000">${escapeHtml(product.description||"")}</textarea></div><button class="primary">Lưu thay đổi</button></form></section>`;
     }
     function editProduct(id){
       const product=inventory.find(item=>String(item.id)===String(id));
@@ -537,21 +557,26 @@
       const section=shopLayoutSections.find(item=>item.id===id);
       if(section){section.enabled=enabled;render()}
     }
-    function shopPreviewProductTile(product,index){
-      const image=product&&product.image_url?`<img src="${escapeHtml(product.image_url)}" alt="">`:escapeHtml(product&&product.icon||["🎁","🛍","✨"][index%3]);
-      return `<div class="shop-preview-product">${image}</div>`;
+    function shopPreviewProductTile(product){
+      const name=product.name||"Sản phẩm chưa có tên";
+      const image=product.image_url?`<img src="${escapeHtml(product.image_url)}" alt="${escapeHtml(name)}">`:escapeHtml(product.icon||"📦");
+      const price=Number.isFinite(Number(product.price))?fmt(Number(product.price)):"Chưa có giá";
+      return `<article class="shop-preview-product"><div class="shop-preview-product-image">${image}</div><span class="shop-preview-product-name">${escapeHtml(name)}</span><strong class="shop-preview-product-price">${price}</strong></article>`;
+    }
+    function shopPreviewProductsMarkup(products){
+      return products.length?products.map(shopPreviewProductTile).join(""):'<div class="shop-preview-empty">Chưa có sản phẩm để xem trước. Hãy đăng sản phẩm trong Kênh Người Bán.</div>';
     }
     function shopPreviewModule(section){
       const selected=shopEditorSection===section.id?"selected":"";
-      const products=inventory.slice(0,3);
+      const products=inventory.filter(product=>product&&product.name).slice(0,3);
       let content="";
       if(section.id==="coupon")content=`<h3>🎟 Mã giảm giá</h3><div class="shop-preview-coupon-row"><span class="shop-preview-coupon">Giảm 10%<br>Đơn từ 99K</span><span class="shop-preview-coupon">Freeship<br>Toàn quốc</span></div>`;
-      else if(section.id==="flash")content=`<h3>⚡ Flash Sale <small style="float:right;color:#e85b40">Xem tất cả ›</small></h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
-      else if(section.id==="recommendations")content=`<h3>Gợi ý cho bạn</h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
+      else if(section.id==="flash")content=`<h3>⚡ Flash Sale <small style="float:right;color:#e85b40">Xem tất cả ›</small></h3><div class="shop-preview-product-row">${shopPreviewProductsMarkup(products)}</div>`;
+      else if(section.id==="recommendations")content=`<h3>Gợi ý cho bạn</h3><div class="shop-preview-product-row">${shopPreviewProductsMarkup(products)}</div>`;
       else if(section.id==="awards")content=`<h3>Giải thưởng của Shop</h3><div class="shop-preview-awards"><span>♕<br>Shop uy tín</span><span>★<br>Phản hồi tốt</span><span>♧<br>Đóng gói đẹp</span></div>`;
       else if(section.id==="banner")content=shopEditorValues.promoPreviewUrl?`<img class="shop-preview-banner" src="${escapeHtml(shopEditorValues.promoPreviewUrl)}" alt="">`:`<div class="shop-preview-banner-placeholder">Banner của shop · Chọn để tải ảnh</div>`;
       else if(section.id==="categories"){const categories=[...new Set(inventory.map(product=>product.category).filter(Boolean))].slice(0,4);content=`<h3>Danh sách ngành hàng</h3><div class="shop-preview-category-row">${(categories.length?categories:["Thời trang","Gia dụng","Khác"]).map(category=>`<span class="shop-preview-category">${escapeHtml(category)}</span>`).join("")}</div>`}
-      else content=`<h3>Sản phẩm của shop</h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
+      else content=`<h3>Sản phẩm của shop</h3><div class="shop-preview-product-row">${shopPreviewProductsMarkup(products)}</div>`;
       return `<div class="shop-preview-section ${selected} ${section.enabled?"":"shop-preview-disabled"}" onclick="selectShopEditorSection('${section.id}')">${content}</div>`;
     }
     function shopBuilderProperties(){
