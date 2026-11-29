@@ -132,7 +132,23 @@
     .public-shop-toolbar{display:flex;align-items:center;gap:12px;margin:20px 0 0}
     .public-shop-toolbar h2{margin:0;color:var(--shop-theme);font-size:19px}
     .public-shop-toolbar button{margin-left:auto;border:1px solid var(--shop-theme);border-radius:8px;padding:8px 12px;background:#fff;color:var(--shop-theme)}
+    .public-shop-modules{display:grid;gap:14px;margin:14px 0 24px}
+    .public-shop-module{padding:16px;border:1px solid #e8eee8;border-radius:13px;background:#fff;box-shadow:var(--shadow)}
+    .public-shop-module h2{margin:0 0 11px;color:var(--shop-theme);font-size:17px}
+    .public-shop-coupons{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+    .public-shop-coupon{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px;border:1px dashed var(--shop-theme);border-radius:9px;background:color-mix(in srgb,var(--shop-theme) 8%,white)}
+    .public-shop-coupon strong{display:block;color:var(--shop-theme);font-size:14px}
+    .public-shop-coupon small{color:#718078}
+    .public-shop-coupon button{border:0;border-radius:6px;padding:6px 9px;background:var(--shop-theme);color:#fff;font-size:10px}
+    .public-shop-awards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .public-shop-award{padding:12px;border-radius:9px;background:#f6f8f5;color:#587467;text-align:center}
+    .public-shop-award strong{display:block;margin-bottom:3px;color:var(--shop-theme);font-size:15px}
+    .public-shop-promo-image{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:10px}
+    .public-shop-categories{display:flex;flex-wrap:wrap;gap:8px}
+    .public-shop-category{padding:8px 12px;border:1px solid color-mix(in srgb,var(--shop-theme) 30%,white);border-radius:20px;background:color-mix(in srgb,var(--shop-theme) 7%,white);color:var(--shop-theme);font-size:12px}
+    .public-shop-module .catalog-grid{margin-top:0}
     .public-shop-message{margin:24px 0;padding:24px;border-radius:12px;background:#fff;color:#65746d;text-align:center}
+    @media(max-width:600px){.public-shop-modules{gap:9px}.public-shop-module{padding:12px}.public-shop-awards{grid-template-columns:1fr}.public-shop-identity h1{font-size:20px}}
     .product-art .tag{left:10px;top:10px;border-radius:20px;background:#347e70;padding:4px 9px}
     .prod-info{padding:12px}
     .prod-name{height:40px;color:#304c44;font-size:12px;line-height:1.5}
@@ -289,6 +305,30 @@
         console.error("Không thể tải cửa hàng:",error);publicShopError=error.message||"Không thể tải cửa hàng.";
       }finally{if(currentShopId===ownerId){publicShopLoading=false;render()}}
     }
+    function publicShopLayoutSections(){
+      const defaults=[{id:"coupon",enabled:true},{id:"flash",enabled:true},{id:"recommendations",enabled:true},{id:"awards",enabled:true},{id:"banner",enabled:true},{id:"categories",enabled:true},{id:"products",enabled:true}];
+      const saved=Array.isArray(publicShop.layout_sections)?publicShop.layout_sections:[];
+      const sections=saved.filter(section=>section&&defaults.some(item=>item.id===section.id)).map(section=>({id:section.id,enabled:section.enabled!==false}));
+      for(const section of defaults)if(!sections.some(item=>item.id===section.id))sections.push(section);
+      return sections;
+    }
+    function publicShopSectionMarkup(section){
+      const products=publicShopProducts;
+      if(section.id==="coupon")return `<section class="public-shop-module"><h2>Mã giảm giá của shop</h2><div class="public-shop-coupons"><article class="public-shop-coupon"><div><strong>Giảm 10%</strong><small>Đơn tối thiểu 99.000₫</small></div><button type="button" onclick="toast('Mã giảm giá sẽ được áp dụng tại bước thanh toán.')">Lưu mã</button></article><article class="public-shop-coupon"><div><strong>Freeship</strong><small>Ưu đãi vận chuyển dành cho bạn</small></div><button type="button" onclick="toast('Đã lưu ưu đãi vận chuyển.')">Lưu mã</button></article></div></section>`;
+      if(section.id==="flash")return `<section class="public-shop-module"><h2>⚡ Flash Sale</h2><div class="catalog-grid">${products.length?products.slice(0,3).map(product=>productCard(product,true,false)).join(""):'<div class="public-shop-message">Shop sẽ sớm cập nhật ưu đãi.</div>'}</div></section>`;
+      if(section.id==="recommendations")return `<section class="public-shop-module"><h2>Gợi ý dành cho bạn</h2><div class="catalog-grid">${products.length?products.slice(0,4).map(product=>productCard(product,false,false)).join(""):'<div class="public-shop-message">Shop chưa có sản phẩm gợi ý.</div>'}</div></section>`;
+      if(section.id==="awards")return `<section class="public-shop-module"><h2>Giải thưởng của Shop</h2><div class="public-shop-awards"><div class="public-shop-award"><strong>★ Shop uy tín</strong><span>Được khách hàng tin chọn</span></div><div class="public-shop-award"><strong>↗ Phản hồi nhanh</strong><span>Luôn sẵn sàng hỗ trợ</span></div><div class="public-shop-award"><strong>✓ Đóng gói cẩn thận</strong><span>Chăm chút từng đơn hàng</span></div></div></section>`;
+      if(section.id==="banner")return publicShop.promo_banner_url?`<section class="public-shop-module"><img class="public-shop-promo-image" src="${escapeHtml(publicShop.promo_banner_url)}" alt="Banner giới thiệu của ${escapeHtml(publicShop.name)}"></section>`:"";
+      if(section.id==="categories"){
+        const categories=[...new Set(products.map(product=>product.category).filter(Boolean))];
+        return categories.length?`<section class="public-shop-module"><h2>Danh mục ngành hàng</h2><div class="public-shop-categories">${categories.map(category=>`<span class="public-shop-category">${escapeHtml(category)}</span>`).join("")}</div></section>`:"";
+      }
+      if(section.id==="products")return `<section class="public-shop-module"><div class="public-shop-toolbar"><h2>Sản phẩm của ${escapeHtml(publicShop.name)}</h2><button onclick="setView('home')">← Trang chủ</button></div><div class="catalog-grid">${products.length?products.map(product=>productCard(product,false,false)).join(""):`<div class="public-shop-message" style="grid-column:1/-1">Shop chưa đăng sản phẩm nào.</div>`}</div></section>`;
+      return "";
+    }
+    function publicShopContent(){
+      return publicShopLayoutSections().filter(section=>section.enabled).map(publicShopSectionMarkup).join("")||'<div class="public-shop-message">Shop chưa bật khu vực hiển thị nào.</div>';
+    }
     function shopView(){
       if(publicShopLoading)return `<div class="public-shop-message">Đang tải cửa hàng…</div>`;
       if(publicShopError)return `<div class="public-shop-message">${escapeHtml(publicShopError)}<p><button class="outline-btn" onclick="setView('home')">Về trang chủ</button></p></div>`;
@@ -297,7 +337,7 @@
       const templateIds=["pet-green","home-sand","baby-pink","auto-dark","pet-sunny","home-blue","beauty-rose","fashion-purple","food-red","tech-blue"];
       const templateId=templateIds.includes(publicShop.template_id)?publicShop.template_id:"classic";
       const initial=(publicShop.name||"S").charAt(0).toUpperCase();
-      return `<section class="public-shop-page template-${templateId}" style="--shop-theme:${themeColor}"><div class="public-shop-banner">${publicShop.banner_url?`<img src="${escapeHtml(publicShop.banner_url)}" alt="">`:""}<div class="public-shop-identity"><span class="public-shop-logo">${publicShop.logo_url?`<img src="${escapeHtml(publicShop.logo_url)}" alt="">`:escapeHtml(initial)}</span><div><h1>${escapeHtml(publicShop.name)}</h1><p>${escapeHtml(publicShop.description||"")}</p><small>${publicShopProducts.length} sản phẩm</small></div></div></div><div class="public-shop-toolbar"><h2>Sản phẩm của shop</h2><button onclick="setView('home')">← Trang chủ</button></div><div class="catalog-grid">${publicShopProducts.length?publicShopProducts.map(product=>productCard(product,false,false)).join(""):`<div class="public-shop-message" style="grid-column:1/-1">Shop chưa đăng sản phẩm nào.</div>`}</div></section>`;
+      return `<section class="public-shop-page template-${templateId}" style="--shop-theme:${themeColor}"><div class="public-shop-banner">${publicShop.banner_url?`<img src="${escapeHtml(publicShop.banner_url)}" alt="">`:""}<div class="public-shop-identity"><span class="public-shop-logo">${publicShop.logo_url?`<img src="${escapeHtml(publicShop.logo_url)}" alt="">`:escapeHtml(initial)}</span><div><h1>${escapeHtml(publicShop.name)}</h1><p>${escapeHtml(publicShop.description||"")}</p><small>${publicShopProducts.length} sản phẩm</small></div></div></div><div class="public-shop-modules">${publicShopContent()}</div></section>`;
     }
     function pushViewHistory(view,value=null){const currentState=history.state&&typeof history.state==="object"?history.state:{};history.replaceState({...currentState,view:currentView,productId:currentView==="product"?currentProductId:null,shopId:currentView==="shop"?currentShopId:null,scrollY:window.scrollY},"");const nextUrl=new URL(window.location.href);if(view==="product")nextUrl.searchParams.set("product",String(value));else nextUrl.searchParams.delete("product");if(view==="shop")nextUrl.searchParams.set("shop",String(value));else nextUrl.searchParams.delete("shop");history.pushState({view,productId:view==="product"?value:null,shopId:view==="shop"?value:null,scrollY:0},"",nextUrl.href)}
     function setView(view){if(view!==currentView)pushViewHistory(view);currentView=view;if(view!=="shop"){currentShopId=null;publicShop=null;publicShopProducts=[];publicShopError="";publicShopLoading=false}if(view==="support")supportCategory="";document.querySelectorAll(".navline button").forEach(b=>b.classList.remove("active"));if(view==="home")document.querySelector(".navline button").classList.add("active");render();window.scrollTo(0,0)}

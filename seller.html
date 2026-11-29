@@ -131,6 +131,90 @@
     .shop-template-preview-large .shop-template-preview-wrap{aspect-ratio:.72}
     .shop-template-modal-actions{display:flex;justify-content:center;gap:9px}
     .shop-editor-back{margin-bottom:13px}
+    .shop-builder-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+    .shop-builder-header h1{margin:0;color:#284b41;font-size:20px}
+    .shop-builder-header p{margin:4px 0 0;color:#7a8a82;font-size:11px}
+    .shop-builder{display:grid;grid-template-columns:170px minmax(290px,360px) minmax(330px,1fr);gap:13px;align-items:start}
+    .shop-builder-panel{min-width:0;padding:13px;border:1px solid #e5ece6;border-radius:12px;background:#fff;box-shadow:var(--shadow)}
+    .shop-builder-panel h2{margin:0 0 10px;color:#36564b;font-size:13px}
+    .shop-builder-blocks{display:grid;gap:5px}
+    .shop-builder-block-row{display:flex;align-items:center;gap:2px}
+    .shop-builder-block{width:100%;display:flex;align-items:center;gap:7px;padding:8px 7px;border:1px solid transparent;border-radius:7px;background:#fff;color:#5d7065;text-align:left;font-size:10px}
+    .shop-builder-block:hover,.shop-builder-block.active{border-color:#b6d7c3;background:#f0f8f1;color:#246f5d}
+    .shop-builder-block-icon{width:21px;flex:none;text-align:center;font-size:14px}
+    .shop-builder-block-name{flex:1}
+    .shop-builder-block-enabled{color:#31876a;font-size:9px}
+    .shop-builder-block-actions{display:flex;gap:1px}
+    .shop-builder-block-actions button{width:20px;height:24px;padding:0;border:1px solid #e3ebe5;border-radius:4px;background:#fff;color:#587263;font-size:10px}
+    .shop-builder-block-actions button:disabled,.shop-builder-reorder button:disabled{opacity:.35;cursor:not-allowed}
+    .shop-builder-preview-panel{padding:10px 12px 12px;background:#f0f2f5}
+    .shop-builder-preview-head{display:flex;align-items:center;justify-content:space-between;margin:0 1px 9px;color:#64736c;font-size:10px}
+    .shop-builder-preview-head select{border:1px solid #dfe5e1;border-radius:5px;background:white;padding:4px 6px;color:#52675d;font-size:10px}
+    .shop-phone{width:min(100%,340px);height:min(690px,calc(100vh - 190px));min-height:520px;margin:0 auto;border:7px solid #242b32;border-radius:27px;background:#fff;box-shadow:0 9px 24px #17281f24;overflow:hidden}
+    .shop-phone.desktop-preview{width:min(100%,520px);border-radius:13px}
+    .shop-phone-status{height:20px;padding:2px 10px;background:#171d25;color:white;text-align:right;font-size:9px}
+    .shop-phone-screen{height:calc(100% - 20px);overflow:auto;background:#f5f6f7;scrollbar-width:thin}
+    .shop-preview-cover{position:relative;height:130px;overflow:hidden;background:linear-gradient(145deg,#8ec4d0,#f1b199 60%,#58566f);cursor:pointer}
+    .shop-phone.template-pet-green .shop-preview-cover{background:linear-gradient(145deg,#b7df8a,#72b94a 60%,#326c4a)}
+    .shop-phone.template-home-sand .shop-preview-cover{background:linear-gradient(145deg,#f8d7ab,#d79a5e 60%,#785037)}
+    .shop-phone.template-baby-pink .shop-preview-cover,.shop-phone.template-beauty-rose .shop-preview-cover{background:linear-gradient(145deg,#ffdce5,#df839c 60%,#8f4b65)}
+    .shop-phone.template-auto-dark .shop-preview-cover{background:linear-gradient(145deg,#65747b,#303d43 60%,#11191d)}
+    .shop-phone.template-pet-sunny .shop-preview-cover,.shop-phone.template-food-red .shop-preview-cover{background:linear-gradient(145deg,#ffe0a6,#ed9a48 60%,#ae5337)}
+    .shop-phone.template-home-blue .shop-preview-cover,.shop-phone.template-tech-blue .shop-preview-cover{background:linear-gradient(145deg,#c8e1ff,#5895db 60%,#194c85)}
+    .shop-phone.template-fashion-purple .shop-preview-cover{background:linear-gradient(145deg,#dfd2f6,#987bc7 60%,#443361)}
+    .shop-preview-cover.selected{outline:2px solid #6b9ff6;outline-offset:-2px}
+    .shop-preview-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .shop-preview-cover:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#101820a6);pointer-events:none}
+    .shop-preview-cover>img{width:100%;height:100%;object-fit:cover}
+    .shop-preview-cover:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#101820a6)}
+    .shop-preview-cover-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:28px}
+    .shop-preview-shop-identity{position:absolute;z-index:1;right:9px;bottom:8px;left:9px;display:flex;align-items:center;gap:8px;color:#fff}
+    .shop-preview-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid #fff;border-radius:50%;background:var(--shop-preview-theme);font-weight:bold}
+    .shop-preview-avatar img{width:100%;height:100%;object-fit:cover}
+    .shop-preview-shop-info{min-width:0;flex:1}
+    .shop-preview-shop-info strong,.shop-preview-shop-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .shop-preview-shop-info strong{font-size:11px}.shop-preview-shop-info small{font-size:8px;opacity:.9}
+    .shop-preview-follow{padding:4px 7px;border:1px solid #ffffffb3;border-radius:4px;background:#ffffff24;color:#fff;font-size:8px}
+    .shop-preview-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;text-align:center}
+    .shop-preview-tabs button{padding:8px 2px;border:0;border-bottom:2px solid transparent;background:#fff;color:#56646a;font-size:9px}
+    .shop-preview-tabs button:first-child{border-color:var(--shop-preview-theme);color:#e64e36}
+    .shop-preview-section{margin:6px;padding:9px;border:1px solid transparent;border-radius:8px;background:#fff;cursor:pointer}
+    .shop-preview-section.selected{border-color:#6b9ff6;box-shadow:0 0 0 1px #6b9ff622}
+    .shop-preview-section h3{margin:0 0 7px;color:#354b41;font-size:10px}
+    .shop-preview-coupon-row,.shop-preview-category-row{display:flex;gap:5px}
+    .shop-preview-coupon{flex:1;padding:8px 4px;border:1px dashed #ef9974;border-radius:5px;background:#fff7f2;color:#db6b4d;text-align:center;font-size:8px}
+    .shop-preview-product-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    .shop-preview-product{height:75px;display:grid;place-items:center;overflow:hidden;border-radius:5px;background:#f7f4ee;color:#87968e;font-size:25px}
+    .shop-preview-product img{width:100%;height:100%;object-fit:cover}
+    .shop-preview-category{flex:1;padding:8px 2px;border-radius:6px;background:#f1f7f1;color:#4f8065;text-align:center;font-size:8px}
+    .shop-preview-awards{display:flex;justify-content:space-around;gap:4px;color:#b48645;font-size:8px;text-align:center}
+    .shop-preview-banner{max-height:90px;display:block;width:100%;object-fit:cover;border-radius:5px}
+    .shop-preview-banner-placeholder{height:58px;display:grid;place-items:center;border:1px dashed #e2a38e;border-radius:5px;background:#fff3ec;color:#bc7054;font-size:9px}
+    .shop-preview-disabled{opacity:.42}
+    .shop-builder-properties{min-height:250px}
+    .shop-builder-property-description{margin:-3px 0 12px;color:#7d8b83;font-size:10px}
+    .shop-builder-property-field{margin:12px 0}
+    .shop-builder-property-field label{display:block;margin-bottom:5px;color:#51665a;font-size:10px;font-weight:600}
+    .shop-builder-property-field input:not([type=file]):not([type=color]),.shop-builder-property-field textarea{width:100%;padding:9px;border:1px solid #dce6de;border-radius:7px;background:#fff}
+    .shop-builder-property-field textarea{min-height:72px;resize:vertical}
+    .shop-builder-property-field input[type=color]{width:56px;height:34px;padding:2px;border:1px solid #dce6de;border-radius:6px;background:#fff}
+    .shop-builder-upload-box{position:relative;min-height:145px;display:grid;place-items:center;overflow:hidden;border:1px dashed #b9c9bf;border-radius:8px;background:#f8faf8}
+    .shop-builder-upload-box img{width:100%;height:100%;max-height:210px;object-fit:cover}
+    .shop-builder-upload-placeholder{padding:20px;color:#839087;text-align:center;font-size:10px}
+    .shop-builder-upload-placeholder b{display:block;margin-bottom:5px;color:#427b64;font-size:21px}
+    .shop-builder-upload-box .secondary{position:absolute;right:7px;bottom:7px;padding:5px 8px;background:#fff;font-size:10px}
+    .shop-builder-property-field input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .shop-builder-help{margin:7px 0;color:#849188;font-size:9px;line-height:1.55}
+    .shop-builder-module-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #edf1ed}
+    .shop-builder-module-controls span{color:#62756a;font-size:10px}
+    .shop-builder-toggle{display:flex;align-items:center;gap:6px;color:#5c7063;font-size:10px}
+    .shop-builder-reorder{display:flex;gap:5px}
+    .shop-builder-reorder button{width:27px;height:27px;border:1px solid #dce7df;border-radius:6px;background:#fff;color:#547464}
+    .shop-builder-save-row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #edf1ed}
+    .shop-builder-save-row .primary{background:#e95536}
+    @media(max-width:1100px){.shop-builder{grid-template-columns:150px minmax(270px,340px) minmax(270px,1fr);gap:8px}.shop-builder-panel{padding:10px}}
+    @media(max-width:900px){.shop-builder{grid-template-columns:145px minmax(260px,1fr)}.shop-builder-properties{grid-column:1/-1}}
+    @media(max-width:560px){.shop-builder-header{align-items:flex-start;flex-direction:column}.shop-builder{grid-template-columns:1fr}.shop-builder-panel{grid-column:1}.shop-builder-blocks{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-phone{height:610px}.shop-builder-header .secondary{align-self:stretch;text-align:center}}
     @media(max-width:1250px){.shop-template-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media(max-width:850px){.shop-template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-template-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.shop-design-actions{grid-template-columns:1fr}.shop-template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.shop-template-browser{padding:12px}.shop-design-heading{align-items:flex-start;flex-direction:column}.shop-template-label{font-size:11px}}
@@ -189,6 +273,17 @@
       {id:"food-red",name:"Đặc sản và thực phẩm",category:"Thực phẩm",target:"all",color:"orange",theme:"#dc6847",accent:"#ed7953",dark:"#a83e34",background:"#fff0e8",icon:"🥗",brand:"NGON MỖI NGÀY",products:["🍊","🍯","🍵"],popularity:82,newness:11},
       {id:"tech-blue",name:"Công nghệ",category:"Điện tử",target:"desktop",color:"blue",theme:"#3475bd",accent:"#397fd0",dark:"#1c4478",background:"#edf5ff",icon:"🎧",brand:"TECH ZONE",products:["🎧","⌚","📷"],popularity:87,newness:12}
     ];
+    const defaultShopLayoutSections=[
+      {id:"coupon",label:"Mã giảm giá",enabled:true},
+      {id:"flash",label:"Flash Sale",enabled:true},
+      {id:"recommendations",label:"Gợi ý cho bạn",enabled:true},
+      {id:"awards",label:"Giải thưởng của Shop",enabled:true},
+      {id:"banner",label:"Banner - 1 hình ảnh",enabled:true},
+      {id:"categories",label:"Danh sách ngành hàng",enabled:true},
+      {id:"products",label:"Sản phẩm",enabled:true}
+    ];
+    let shopEditorSection="cover",shopPreviewDevice="mobile",shopLayoutSections=[],shopEditorValues=null,pendingShopTemplateId=null,shopDesignSaving=false;
+    let shopEditorFiles={logo:null,banner:null,promo:null};
     function notify(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2500)}
     function updateActiveNavigation(page){document.querySelectorAll(".side-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(page==="edit-product"?"products":page)))}
     function go(page){if(!currentShop)return;if(page!==activePage)previousPage=activePage;activePage=page;updateActiveNavigation(page);render()}
@@ -345,22 +440,40 @@
     }
     function setShopTemplateFilter(name,value){shopTemplateFilters[name]=value;render()}
     function startQuickShopDesign(){document.getElementById("shop-template-browser").scrollIntoView({behavior:"smooth",block:"start"})}
-    function startNewShopDesign(){shopDesignView="editor";previewShopTemplateId=null;render();window.scrollTo(0,0)}
-    function backToShopDesigns(){shopDesignView="templates";previewShopTemplateId=null;render();window.scrollTo(0,0)}
+    function normalizeShopLayout(layout){
+      const saved=Array.isArray(layout)?layout:[];
+      const normalized=saved.filter(section=>section&&defaultShopLayoutSections.some(item=>item.id===section.id)).map(section=>{const definition=defaultShopLayoutSections.find(item=>item.id===section.id);return {id:definition.id,label:definition.label,enabled:section.enabled!==false}});
+      for(const section of defaultShopLayoutSections)if(!normalized.some(item=>item.id===section.id))normalized.push({...section});
+      return normalized;
+    }
+    function resetShopEditorState(){
+      if(shopEditorValues)for(const kind of ["logo","banner","promo"]){const url=shopEditorValues[`${kind}PreviewUrl`];if(url&&url.startsWith("blob:"))URL.revokeObjectURL(url)}
+      shopEditorFiles={logo:null,banner:null,promo:null};
+      shopEditorValues=null;
+      shopLayoutSections=normalizeShopLayout(currentShop&&currentShop.layout_sections);
+      pendingShopTemplateId=currentShop&&currentShop.template_id||null;
+    }
+    function startNewShopDesign(){
+      resetShopEditorState();
+      shopEditorValues={name:currentShop.name||"",description:currentShop.description||"",themeColor:/^#[0-9a-f]{6}$/i.test(currentShop.theme_color||"")?currentShop.theme_color:"#137c82",logoPreviewUrl:currentShop.logo_url||"",bannerPreviewUrl:currentShop.banner_url||"",promoPreviewUrl:currentShop.promo_banner_url||""};
+      shopEditorFiles={logo:null,banner:null,promo:null};
+      shopLayoutSections=normalizeShopLayout(currentShop.layout_sections);
+      shopEditorSection="cover";shopPreviewDevice="mobile";pendingShopTemplateId=currentShop.template_id||null;
+      shopDesignView="editor";previewShopTemplateId=null;render();window.scrollTo(0,0);
+    }
+    function backToShopDesigns(){resetShopEditorState();shopDesignView="templates";previewShopTemplateId=null;render();window.scrollTo(0,0)}
     function previewShopTemplate(id){previewShopTemplateId=id;render()}
     function closeShopTemplatePreview(){previewShopTemplateId=null;render()}
-    async function applyShopTemplate(id){
+    function applyShopTemplate(id){
       const template=shopDesignTemplates.find(item=>item.id===id);
       if(!template||!currentShop||!currentSeller){notify("Không tìm thấy mẫu thiết kế hoặc gian hàng.");return}
-      try{
-        const {data,error}=await supabaseClient.from("shops").update({template_id:template.id,theme_color:template.theme,updated_at:new Date().toISOString()}).eq("owner_id",currentSeller.id).select().single();
-        if(error)throw error;
-        currentShop=data;
-        previewShopTemplateId=null;
-        shopDesignView="templates";
-        render();
-        notify("Đã áp dụng mẫu thiết kế cho gian hàng.");
-      }catch(error){console.error("Không thể áp dụng mẫu thiết kế:",error);notify("Áp dụng mẫu thất bại: "+(error.message||"Hãy kiểm tra migration Supabase."))}
+      resetShopEditorState();
+      shopEditorValues={name:currentShop.name||"",description:currentShop.description||"",themeColor:template.theme,logoPreviewUrl:currentShop.logo_url||"",bannerPreviewUrl:currentShop.banner_url||"",promoPreviewUrl:currentShop.promo_banner_url||""};
+      shopEditorFiles={logo:null,banner:null,promo:null};
+      shopLayoutSections=normalizeShopLayout(currentShop.layout_sections);
+      shopEditorSection="cover";shopPreviewDevice="mobile";pendingShopTemplateId=template.id;
+      shopDesignView="editor";previewShopTemplateId=null;render();window.scrollTo(0,0);
+      notify("Đã chọn mẫu. Chỉnh sửa thiết kế rồi nhấn Lưu thiết kế.");
     }
     function shopTemplatePreviewDialog(){
       const template=shopDesignTemplates.find(item=>item.id===previewShopTemplateId);
@@ -373,9 +486,88 @@
       const templates=filteredShopTemplates();
       return `<div class="shop-design-page"><div class="shop-design-heading"><div><h1>Thiết Kế Hiện Tại của Shop</h1><p>Chọn giao diện phù hợp để tạo dấu ấn riêng cho cửa hàng.</p></div><a class="secondary" href="./index.html?shop=${encodeURIComponent(currentSeller.id)}" target="_blank" rel="noopener noreferrer">Xem cửa hàng ↗</a></div><div class="shop-design-actions"><button class="shop-design-action" type="button" onclick="startQuickShopDesign()"><span class="shop-design-action-icon">ϟ</span><span><strong>Tạo nhanh</strong><small>Trang trí Shop nhanh chỉ với 2 bước</small></span></button><button class="shop-design-action" type="button" onclick="startNewShopDesign()"><span class="shop-design-action-icon">▣</span><span><strong>Tạo thiết kế mới</strong><small>Trang trí Shop theo nhu cầu của riêng bạn</small></span></button></div><section class="shop-template-browser" id="shop-template-browser"><div class="shop-template-title"><h2>Chọn Bản Mẫu</h2><p>Chọn một bản mẫu để xác định bố cục và màu sắc cho gian hàng.</p></div><div class="shop-template-filters"><label>Ngành hàng<select aria-label="Ngành hàng" onchange="setShopTemplateFilter('category',this.value)"><option value="all">Tất cả</option>${categories.map(category=>`<option value="${escapeHtml(category)}" ${shopTemplateFilters.category===category?"selected":""}>${escapeHtml(category)}</option>`).join("")}</select></label><label>Áp dụng cho<select aria-label="Áp dụng cho" onchange="setShopTemplateFilter('target',this.value)"><option value="all" ${shopTemplateFilters.target==="all"?"selected":""}>Tất cả</option><option value="desktop" ${shopTemplateFilters.target==="desktop"?"selected":""}>Máy tính</option><option value="mobile" ${shopTemplateFilters.target==="mobile"?"selected":""}>Điện thoại</option></select></label><label>Màu chủ đạo<select aria-label="Màu chủ đạo" onchange="setShopTemplateFilter('color',this.value)">${colors.map(([value,label])=>`<option value="${value}" ${shopTemplateFilters.color===value?"selected":""}>${label}</option>`).join("")}</select></label><label>Lọc theo<select aria-label="Lọc theo" onchange="setShopTemplateFilter('sort',this.value)"><option value="relevant" ${shopTemplateFilters.sort==="relevant"?"selected":""}>Phù hợp nhất</option><option value="popular" ${shopTemplateFilters.sort==="popular"?"selected":""}>Phổ biến</option><option value="new" ${shopTemplateFilters.sort==="new"?"selected":""}>Mới nhất</option></select></label></div><div class="shop-template-grid">${templates.length?templates.map(shopTemplateCard).join(""):'<div class="shop-template-empty">Không có mẫu phù hợp với bộ lọc này.</div>'}</div></section>${shopTemplatePreviewDialog()}</div>`;
     }
+    function selectShopEditorSection(id){shopEditorSection=id;render()}
+    function setShopPreviewDevice(device){shopPreviewDevice=device;render()}
+    function updateShopEditorValue(field,value){
+      if(!shopEditorValues||!["name","description","themeColor"].includes(field))return;
+      shopEditorValues[field]=value;
+      syncShopEditorPreview();
+    }
+    function syncShopEditorPreview(){
+      const name=document.getElementById("shopPreviewName");
+      const description=document.getElementById("shopPreviewDescription");
+      const preview=document.getElementById("shopPreview");
+      if(name)name.textContent=shopEditorValues.name||currentShop.name;
+      if(description)description.textContent=shopEditorValues.description||"Cửa hàng chính hãng trên TaChi";
+      if(preview)preview.style.setProperty("--shop-preview-theme",shopEditorValues.themeColor);
+    }
+    function previewShopAsset(input,kind){
+      const file=input.files&&input.files[0];
+      if(!file)return;
+      const allowed=kind==="banner"?["image/jpeg","image/png"]:["image/jpeg","image/png","image/webp","image/gif"];
+      const maxSize=kind==="banner"?2*1024*1024:5*1024*1024;
+      if(!allowed.includes(file.type)){notify(kind==="banner"?"Ảnh bìa chỉ hỗ trợ JPG hoặc PNG.":"Ảnh shop phải là JPG, PNG, WebP hoặc GIF.");input.value="";return}
+      if(file.size>maxSize){notify(kind==="banner"?"Ảnh bìa không được vượt quá 2 MB.":"Ảnh shop không được vượt quá 5 MB.");input.value="";return}
+      const oldUrl=shopEditorValues[`${kind}PreviewUrl`];
+      if(oldUrl&&oldUrl.startsWith("blob:"))URL.revokeObjectURL(oldUrl);
+      shopEditorFiles[kind]=file;
+      shopEditorValues[`${kind}PreviewUrl`]=URL.createObjectURL(file);
+      render();
+    }
+    function shopBuilderAssetControl(kind,title,help){
+      const previewUrl=shopEditorValues[`${kind}PreviewUrl`];
+      const accept=kind==="banner"?"image/jpeg,image/png":"image/jpeg,image/png,image/webp,image/gif";
+      const inputId=`shop-${kind}-upload`;
+      return `<div class="shop-builder-property-field"><label>${title}</label><div class="shop-builder-upload-box">${previewUrl?`<img src="${escapeHtml(previewUrl)}" alt="${escapeHtml(title)}">`:`<div class="shop-builder-upload-placeholder"><b>▧</b>Kéo thả ảnh vào đây hoặc chọn ảnh từ thiết bị</div>`}<input id="${inputId}" type="file" accept="${accept}" onchange="previewShopAsset(this,'${kind}')"><button class="secondary" type="button" onclick="document.getElementById('${inputId}').click()">✎ Chỉnh sửa</button></div><p class="shop-builder-help">${help}</p></div>`;
+    }
+    function shopBuilderBlockList(){
+      const icons={cover:"▧",info:"ⓘ",coupon:"♧",flash:"ϟ",recommendations:"♡",awards:"♕",banner:"▣",categories:"▦",products:"▤"};
+      const cover=`<div class="shop-builder-block-row"><button type="button" class="shop-builder-block ${shopEditorSection==="cover"?"active":""}" onclick="selectShopEditorSection('cover')"><span class="shop-builder-block-icon">${icons.cover}</span><span class="shop-builder-block-name">Ảnh bìa</span></button></div>`;
+      const info=`<div class="shop-builder-block-row"><button type="button" class="shop-builder-block ${shopEditorSection==="info"?"active":""}" onclick="selectShopEditorSection('info')"><span class="shop-builder-block-icon">${icons.info}</span><span class="shop-builder-block-name">Thông tin Shop</span></button></div>`;
+      const blocks=shopLayoutSections.map((section,index)=>`<div class="shop-builder-block-row"><button type="button" class="shop-builder-block ${shopEditorSection===section.id?"active":""}" onclick="selectShopEditorSection('${section.id}')"><span class="shop-builder-block-icon">${icons[section.id]}</span><span class="shop-builder-block-name">${escapeHtml(section.label)}</span><span class="shop-builder-block-enabled">${section.enabled?"●":"○"}</span></button><span class="shop-builder-block-actions"><button type="button" aria-label="Đưa ${escapeHtml(section.label)} lên" ${index===0?"disabled":""} onclick="moveShopLayoutSection('${section.id}',-1)">↑</button><button type="button" aria-label="Đưa ${escapeHtml(section.label)} xuống" ${index===shopLayoutSections.length-1?"disabled":""} onclick="moveShopLayoutSection('${section.id}',1)">↓</button></span></div>`).join("");
+      return `${cover}${info}${blocks}`;
+    }
+    function moveShopLayoutSection(id,direction){
+      const index=shopLayoutSections.findIndex(section=>section.id===id),next=index+direction;
+      if(index<0||next<0||next>=shopLayoutSections.length)return;
+      [shopLayoutSections[index],shopLayoutSections[next]]=[shopLayoutSections[next],shopLayoutSections[index]];
+      render();
+    }
+    function toggleShopLayoutSection(id,enabled){
+      const section=shopLayoutSections.find(item=>item.id===id);
+      if(section){section.enabled=enabled;render()}
+    }
+    function shopPreviewProductTile(product,index){
+      const image=product&&product.image_url?`<img src="${escapeHtml(product.image_url)}" alt="">`:escapeHtml(product&&product.icon||["🎁","🛍","✨"][index%3]);
+      return `<div class="shop-preview-product">${image}</div>`;
+    }
+    function shopPreviewModule(section){
+      const selected=shopEditorSection===section.id?"selected":"";
+      const products=inventory.slice(0,3);
+      let content="";
+      if(section.id==="coupon")content=`<h3>🎟 Mã giảm giá</h3><div class="shop-preview-coupon-row"><span class="shop-preview-coupon">Giảm 10%<br>Đơn từ 99K</span><span class="shop-preview-coupon">Freeship<br>Toàn quốc</span></div>`;
+      else if(section.id==="flash")content=`<h3>⚡ Flash Sale <small style="float:right;color:#e85b40">Xem tất cả ›</small></h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
+      else if(section.id==="recommendations")content=`<h3>Gợi ý cho bạn</h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
+      else if(section.id==="awards")content=`<h3>Giải thưởng của Shop</h3><div class="shop-preview-awards"><span>♕<br>Shop uy tín</span><span>★<br>Phản hồi tốt</span><span>♧<br>Đóng gói đẹp</span></div>`;
+      else if(section.id==="banner")content=shopEditorValues.promoPreviewUrl?`<img class="shop-preview-banner" src="${escapeHtml(shopEditorValues.promoPreviewUrl)}" alt="">`:`<div class="shop-preview-banner-placeholder">Banner của shop · Chọn để tải ảnh</div>`;
+      else if(section.id==="categories"){const categories=[...new Set(inventory.map(product=>product.category).filter(Boolean))].slice(0,4);content=`<h3>Danh sách ngành hàng</h3><div class="shop-preview-category-row">${(categories.length?categories:["Thời trang","Gia dụng","Khác"]).map(category=>`<span class="shop-preview-category">${escapeHtml(category)}</span>`).join("")}</div>`}
+      else content=`<h3>Sản phẩm của shop</h3><div class="shop-preview-product-row">${[0,1,2].map((_,index)=>shopPreviewProductTile(products[index],index)).join("")}</div>`;
+      return `<div class="shop-preview-section ${selected} ${section.enabled?"":"shop-preview-disabled"}" onclick="selectShopEditorSection('${section.id}')">${content}</div>`;
+    }
+    function shopBuilderProperties(){
+      if(shopEditorSection==="cover")return `<h2>Ảnh bìa</h2><p class="shop-builder-property-description">Ảnh bìa nổi bật sẽ giúp khách nhận diện thương hiệu của shop.</p>${shopBuilderAssetControl("banner","Tải hình ảnh","Kích thước khuyến nghị: 1200 × 518 px · Tối đa 2 MB · Định dạng JPG, JPEG hoặc PNG.")}`;
+      if(shopEditorSection==="info")return `<h2>Thông tin Shop</h2><p class="shop-builder-property-description">Cập nhật tên, mô tả và hình đại diện hiển thị trên trang shop.</p><div class="shop-builder-property-field"><label for="editorShopName">Tên gian hàng</label><input id="editorShopName" maxlength="80" value="${escapeHtml(shopEditorValues.name)}" oninput="updateShopEditorValue('name',this.value)"></div><div class="shop-builder-property-field"><label for="editorShopDescription">Mô tả shop</label><textarea id="editorShopDescription" maxlength="500" oninput="updateShopEditorValue('description',this.value)">${escapeHtml(shopEditorValues.description)}</textarea></div>${shopBuilderAssetControl("logo","Ảnh đại diện Shop","Ảnh vuông, tối đa 5 MB.")}<div class="shop-builder-property-field"><label for="editorShopTheme">Màu chủ đạo</label><input id="editorShopTheme" type="color" value="${shopEditorValues.themeColor}" oninput="updateShopEditorValue('themeColor',this.value)"></div>`;
+      if(shopEditorSection==="banner")return `<h2>Banner - 1 hình ảnh</h2><p class="shop-builder-property-description">Thêm banner giới thiệu chương trình hoặc sản phẩm nổi bật.</p>${shopBuilderAssetControl("promo","Tải banner","Ảnh JPG, PNG, WebP hoặc GIF · Tối đa 5 MB.")}`;
+      const section=shopLayoutSections.find(item=>item.id===shopEditorSection);
+      if(!section)return `<h2>Thiết kế Shop</h2><p class="shop-builder-property-description">Chọn một khu vực trên bản xem trước để chỉnh sửa.</p>`;
+      const index=shopLayoutSections.findIndex(item=>item.id===section.id);
+      return `<h2>${escapeHtml(section.label)}</h2><p class="shop-builder-property-description">Tùy chỉnh cách khu vực này xuất hiện trên trang cửa hàng.</p><div class="shop-builder-module-controls"><label class="shop-builder-toggle"><input type="checkbox" ${section.enabled?"checked":""} onchange="toggleShopLayoutSection('${section.id}',this.checked)"> Hiển thị khu vực</label><div class="shop-builder-reorder"><button type="button" aria-label="Chuyển lên" ${index===0?"disabled":""} onclick="moveShopLayoutSection('${section.id}',-1)">↑</button><button type="button" aria-label="Chuyển xuống" ${index===shopLayoutSections.length-1?"disabled":""} onclick="moveShopLayoutSection('${section.id}',1)">↓</button></div></div><p class="shop-builder-help">Dùng mũi tên để thay đổi thứ tự. Bạn có thể bật hoặc ẩn khu vực này bất cứ lúc nào.</p>`;
+    }
     function shopEditorPage(){
-      const themeColor=/^#[0-9a-f]{6}$/i.test(currentShop.theme_color||"")?currentShop.theme_color:"#137c82";
-      return `<div class="page-header"><h1>Tạo thiết kế mới</h1><button class="secondary shop-editor-back" type="button" onclick="backToShopDesigns()">← Quay lại trang thiết kế</button></div><section class="card page-box"><div class="shop-cover" style="border-top:5px solid ${themeColor}">${currentShop.banner_url?`<img class="shop-cover-image" src="${escapeHtml(currentShop.banner_url)}" alt="">`:""}<div class="shop-cover-content"><span class="shop-cover-logo">${currentShop.logo_url?`<img src="${escapeHtml(currentShop.logo_url)}" alt="">`:escapeHtml(currentShop.name.charAt(0).toUpperCase())}</span><div><h2>☁️ ${escapeHtml(currentShop.name)}</h2><p>${escapeHtml(currentShop.description||"")}</p></div></div></div><form class="seller-form" onsubmit="saveShopSettings(event)"><div class="field"><label for="shopNameInput">Tên gian hàng</label><input id="shopNameInput" value="${escapeHtml(currentShop.name)}" required maxlength="80"></div><div class="field"><label for="shopDescriptionInput">Mô tả</label><textarea id="shopDescriptionInput" maxlength="500">${escapeHtml(currentShop.description||"")}</textarea></div><div class="field-row"><div class="field"><label for="shopLogoInput">Ảnh đại diện shop</label><input id="shopLogoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="hint">Ảnh vuông, tối đa 5 MB.</small></div><div class="field"><label for="shopBannerInput">Ảnh bìa gian hàng</label><input id="shopBannerInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="hint">Ảnh ngang, tối đa 5 MB.</small></div></div><div class="field"><label for="shopThemeColor">Màu chủ đạo</label><input id="shopThemeColor" type="color" value="${themeColor}"></div><button class="primary">Lưu thiết kế</button></form></section>`;
+      const previewSections=shopLayoutSections.map(shopPreviewModule).join("");
+      const coverImage=shopEditorValues.bannerPreviewUrl?`<img src="${escapeHtml(shopEditorValues.bannerPreviewUrl)}" alt="">`:'<div class="shop-preview-cover-placeholder">Ảnh bìa Shop</div>';
+      const logoImage=shopEditorValues.logoPreviewUrl?`<img src="${escapeHtml(shopEditorValues.logoPreviewUrl)}" alt="">`:escapeHtml((shopEditorValues.name||"S").charAt(0).toUpperCase());
+      return `<div class="shop-builder-header"><div><h1>Thiết kế hiện tại của Shop</h1><p>Chọn từng khu vực để thay đổi nội dung và bố cục của gian hàng.</p></div><button class="secondary" type="button" onclick="backToShopDesigns()">Tạo mới với mẫu thiết kế có sẵn</button></div><div class="shop-builder"><section class="shop-builder-panel"><h2>Khu vực thiết kế</h2><div class="shop-builder-blocks">${shopBuilderBlockList()}</div></section><section class="shop-builder-panel shop-builder-preview-panel"><div class="shop-builder-preview-head"><span>Xem trước gian hàng</span><select aria-label="Thiết bị xem trước" value="${shopPreviewDevice}" onchange="setShopPreviewDevice(this.value)"><option value="mobile" ${shopPreviewDevice==="mobile"?"selected":""}>Điện thoại</option><option value="desktop" ${shopPreviewDevice==="desktop"?"selected":""}>Máy tính</option></select></div><div class="shop-phone template-${pendingShopTemplateId||"classic"} ${shopPreviewDevice==="desktop"?"desktop-preview":""}" id="shopPreview" style="--shop-preview-theme:${shopEditorValues.themeColor}"><div class="shop-phone-status">◼ ◢ ▮ 12:30</div><div class="shop-phone-screen"><div class="shop-preview-cover ${shopEditorSection==="cover"?"selected":""}" onclick="selectShopEditorSection('cover')">${coverImage}<div class="shop-preview-shop-identity"><span class="shop-preview-avatar">${logoImage}</span><div class="shop-preview-shop-info"><strong id="shopPreviewName">${escapeHtml(shopEditorValues.name||currentShop.name)}</strong><small id="shopPreviewDescription">${escapeHtml(shopEditorValues.description||"Cửa hàng chính hãng trên TaChi")}</small></div><button class="shop-preview-follow" type="button">Theo dõi</button></div></div><div class="shop-preview-tabs"><button type="button">Shop</button><button type="button">Sản phẩm</button><button type="button">Danh mục</button></div>${previewSections}</div></div></section><section class="shop-builder-panel shop-builder-properties"><div id="shopBuilderProperties">${shopBuilderProperties()}</div><div class="shop-builder-save-row"><button class="secondary" type="button" onclick="backToShopDesigns()">Hủy</button><button class="primary" type="button" onclick="saveShopDesign()" ${shopDesignSaving?"disabled":""}>${shopDesignSaving?"Đang lưu…":"Lưu thiết kế"}</button></div></section></div>`;
     }
     function shopPage(){return shopDesignView==="editor"?shopEditorPage():shopDesignPage()}
     function shopSetupPage(){return `<section class="card page-box"><h1>Tạo gian hàng</h1><p>Đặt tên shop để bắt đầu đăng sản phẩm và bán hàng trên TaChi.</p><form class="seller-form" onsubmit="createShop(event)"><div class="field"><label for="firstShopName">Tên gian hàng *</label><input id="firstShopName" required maxlength="80" placeholder="Ví dụ: Shop Nhà Mây"></div><button class="primary">Tạo gian hàng</button></form></section>`}
@@ -393,47 +585,59 @@
       }catch(error){console.error("Không thể tạo gian hàng:",error);notify("Tạo gian hàng thất bại: "+(error.message||"Hãy kiểm tra cấu hình Supabase."))}
     }
     async function uploadShopAsset(file,kind){
-      const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
-      if(!extensions[file.type])throw new Error("Ảnh shop phải là JPG, PNG, WebP hoặc GIF.");
-      if(file.size>5*1024*1024)throw new Error("Ảnh shop không được vượt quá 5 MB.");
+      const allExtensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
+      const extensions=kind==="banner"?{"image/jpeg":"jpg","image/png":"png"}:allExtensions;
+      if(!extensions[file.type])throw new Error(kind==="banner"?"Ảnh bìa chỉ hỗ trợ JPG hoặc PNG.":"Ảnh shop phải là JPG, PNG, WebP hoặc GIF.");
+      const maxSize=kind==="banner"?2*1024*1024:5*1024*1024;
+      if(file.size>maxSize)throw new Error(kind==="banner"?"Ảnh bìa không được vượt quá 2 MB.":"Ảnh shop không được vượt quá 5 MB.");
       const path=`${currentSeller.id}/shop/${kind}-${crypto.randomUUID()}.${extensions[file.type]}`;
       const storage=supabaseClient.storage.from("product-images");
       const {data,error}=await storage.upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
       if(error)throw error;
       return {path:data.path,url:storage.getPublicUrl(data.path).data.publicUrl};
     }
-    async function saveShopSettings(event){
-      event.preventDefault();
-      const name=document.getElementById("shopNameInput").value.trim();
-      const description=document.getElementById("shopDescriptionInput").value.trim();
-      const themeColor=document.getElementById("shopThemeColor").value;
-      const logoFile=document.getElementById("shopLogoInput").files[0];
-      const bannerFile=document.getElementById("shopBannerInput").files[0];
-      const uploadedPaths=[];
+    async function saveShopDesign(){
+      if(!currentSeller||!currentShop||!shopEditorValues){notify("Trình thiết kế chưa sẵn sàng. Vui lòng tải lại trang.");return}
+      const name=shopEditorValues.name.trim();
+      if(!name){notify("Hãy nhập tên gian hàng trước khi lưu.");return}
+      const uploadedPaths=[],uploadedAssets={};
+      shopDesignSaving=true;render();
       try{
-        const logo=logoFile?await uploadShopAsset(logoFile,"logo"):null;
-        if(logo)uploadedPaths.push(logo.path);
-        const banner=bannerFile?await uploadShopAsset(bannerFile,"banner"):null;
-        if(banner)uploadedPaths.push(banner.path);
+        for(const kind of ["logo","banner","promo"]){
+          const file=shopEditorFiles[kind];
+          if(file){uploadedAssets[kind]=await uploadShopAsset(file,kind);uploadedPaths.push(uploadedAssets[kind].path)}
+        }
+        const previousShop=currentShop;
         const {data,error}=await supabaseClient.from("shops").update({
-          name,description,theme_color:themeColor,
-          logo_url:logo?logo.url:currentShop.logo_url,
-          banner_url:banner?banner.url:currentShop.banner_url,
+          name,
+          description:shopEditorValues.description.trim(),
+          theme_color:shopEditorValues.themeColor,
+          template_id:pendingShopTemplateId,
+          logo_url:uploadedAssets.logo?uploadedAssets.logo.url:previousShop.logo_url,
+          banner_url:uploadedAssets.banner?uploadedAssets.banner.url:previousShop.banner_url,
+          promo_banner_url:uploadedAssets.promo?uploadedAssets.promo.url:previousShop.promo_banner_url,
+          layout_sections:shopLayoutSections.map(section=>({id:section.id,enabled:section.enabled})),
           updated_at:new Date().toISOString()
         }).eq("owner_id",currentSeller.id).select().single();
         if(error)throw error;
-        const previousShop=currentShop;
         currentShop=data;
         document.getElementById("shopNameLabel").textContent=currentShop.name;
         let cleanupWarning=false;
-        if(logoFile&&previousShop.logo_url){const oldPath=sellerImageStoragePath(previousShop.logo_url);if(oldPath)cleanupWarning=!await removeProductImage(oldPath,"Không thể dọn logo shop cũ:")||cleanupWarning}
-        if(bannerFile&&previousShop.banner_url){const oldPath=sellerImageStoragePath(previousShop.banner_url);if(oldPath)cleanupWarning=!await removeProductImage(oldPath,"Không thể dọn ảnh bìa cũ:")||cleanupWarning}
-        render();
-        notify(cleanupWarning?"Đã lưu trang trí shop, nhưng chưa dọn được ảnh cũ.":"Đã lưu trang trí shop.");
+        for(const [kind,field] of [["logo","logo_url"],["banner","banner_url"],["promo","promo_banner_url"]]){
+          if(!uploadedAssets[kind]||!previousShop[field])continue;
+          const oldPath=sellerImageStoragePath(previousShop[field]);
+          if(oldPath&&!await removeProductImage(oldPath,`Không thể dọn ảnh ${kind} cũ:`))cleanupWarning=true;
+        }
+        resetShopEditorState();
+        shopEditorValues={name:currentShop.name||"",description:currentShop.description||"",themeColor:currentShop.theme_color||"#137c82",logoPreviewUrl:currentShop.logo_url||"",bannerPreviewUrl:currentShop.banner_url||"",promoPreviewUrl:currentShop.promo_banner_url||""};
+        shopLayoutSections=normalizeShopLayout(currentShop.layout_sections);
+        shopDesignSaving=false;render();
+        notify(cleanupWarning?"Đã lưu thiết kế, nhưng chưa dọn được ảnh cũ.":"Đã lưu thiết kế gian hàng.");
       }catch(error){
-        for(const path of uploadedPaths)await removeProductImage(path,"Không thể dọn ảnh shop sau khi lưu thất bại:");
-        console.error("Không thể cập nhật gian hàng:",error);
-        notify("Cập nhật gian hàng thất bại: "+(error.message||"Hãy thử lại."));
+        for(const path of uploadedPaths)await removeProductImage(path,"Không thể dọn ảnh mới sau khi lưu thiết kế thất bại:");
+        shopDesignSaving=false;render();
+        console.error("Không thể lưu thiết kế gian hàng:",error);
+        notify("Lưu thiết kế thất bại: "+(error.message||"Hãy kiểm tra kết nối và migration Supabase."));
       }
     }
     function boostPage(){return `<div class="page-header"><h1>Đẩy sản phẩm</h1><small>Chọn gói quảng bá phù hợp với mục tiêu của shop</small></div><div class="promo-grid">${[["Khởi động","3 ngày","49.000₫","Tăng hiển thị cơ bản"],["Tăng tốc","7 ngày","99.000₫","Ưu tiên trong danh mục"],["Bứt phá","14 ngày","179.000₫","Hiển thị nổi bật"]].map(x=>`<section class="card page-box"><h2>${x[0]}</h2><p style="color:var(--muted)">${x[1]} · ${x[3]}</p><h2 style="color:var(--teal)">${x[2]}</h2><button class="primary" onclick="notify('Đã chọn gói ${x[0]}')">Chọn gói</button></section>`).join("")}</div><section class="card page-box" style="margin-top:12px"><label>Chọn sản phẩm muốn quảng bá</label><select class="form-control" style="display:block;margin:8px 0;width:min(450px,100%)">${inventory.map(p=>`<option>${p.name}</option>`).join("")}</select><button class="primary" onclick="notify('Chiến dịch quảng bá đã được tạo')">Tạo chiến dịch</button></section>`}
