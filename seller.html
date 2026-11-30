@@ -196,6 +196,7 @@
     .shop-preview-banner-placeholder{height:58px;display:grid;place-items:center;border:1px dashed #e2a38e;border-radius:5px;background:#fff3ec;color:#bc7054;font-size:9px}
     .shop-preview-disabled{opacity:.42}
     .shop-builder-properties{min-height:250px}
+    .product-media-preview{margin-top:8px}.product-media-preview:empty{display:none}.product-media-preview img,.product-media-preview video{display:block;max-width:100%;max-height:220px;border:1px solid #e4ece6;border-radius:6px;background:#f7f9f8}.product-image-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.product-image-preview-item{position:relative;aspect-ratio:1;overflow:hidden;border:1px solid #e4ece6;border-radius:7px;background:#f7f9f8}.product-image-preview-item img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}.product-image-preview-item button{position:absolute;top:4px;right:4px;width:24px;height:24px;border:0;border-radius:50%;background:#21312fcc;color:#fff;font-size:17px;line-height:1}
     .shop-builder-property-description{margin:-3px 0 12px;color:#7d8b83;font-size:10px}
     .shop-builder-property-field{margin:12px 0}
     .shop-builder-property-field label{display:block;margin-bottom:5px;color:#51665a;font-size:10px;font-weight:600}
@@ -266,8 +267,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    let inventory=[];
-    const fmt=n=>new Intl.NumberFormat("vi-VN").format(n)+"₫";
+    let inventory=[],productImageItems=[],productVideoPreviewUrl="";
+    const fmt=n=>new Intl.NumberFormat("en-US").format(n)+"₫";
     const productCategoryGroups=[
       {label:"Điện tử",options:["Điện tử","Điện thoại","Máy tính bảng","Laptop","Phụ kiện điện thoại","Tai nghe","Đồng hồ thông minh"]},
       {label:"Thời trang",options:["Thời trang","Quần áo","Giày dép","Túi xách","Phụ kiện thời trang"]},
@@ -312,8 +313,8 @@
     let shopEditorFiles={logo:null,banner:null,promo:null};
     function notify(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2500)}
     function updateActiveNavigation(page){document.querySelectorAll(".side-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===(page==="edit-product"?"products":page)))}
-    function go(page){if(!currentShop)return;if(page!==activePage)previousPage=activePage;activePage=page;updateActiveNavigation(page);render()}
-    function goBack(){if(!currentShop)return;let destination=previousPage||"products";if(destination==="edit-product")destination="products";previousPage=activePage;activePage=destination;editingProductId=null;updateActiveNavigation(destination);render()}
+    function go(page){if(!currentShop)return;if(page!==activePage){if(activePage==="add-product"||activePage==="edit-product")clearProductMediaPreviews();if(page==="add-product")prepareProductImages([]);previousPage=activePage}activePage=page;updateActiveNavigation(page);render()}
+    function goBack(){if(!currentShop)return;if(activePage==="add-product"||activePage==="edit-product")clearProductMediaPreviews();let destination=previousPage||"products";if(destination==="edit-product")destination="products";previousPage=activePage;activePage=destination;editingProductId=null;updateActiveNavigation(destination);render()}
     function dashboard(){return `<div class="dashboard-grid"><div class="main-column">
       <section class="card quick-stats">${[["0","Chờ lấy hàng"],["0","Đang xử lý"],["0","Trả hàng / Hoàn tiền"],["0","Sản phẩm bị khóa"]].map(x=>`<div class="quick-stat"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join("")}</section>
       <section class="card card-pad"><div class="card-title"><h2>Phân tích bán hàng</h2><small>Hôm nay · Dữ liệu cập nhật lúc 09:00</small><button class="link" onclick="go('analytics')">Xem báo cáo ›</button></div><div class="sales-metrics">${[["Doanh số","2.450.000₫"],["Lượt truy cập","1.286"],["Lượt xem sản phẩm","3.840"],["Đơn hàng","18"],["Tỷ lệ chuyển đổi","3,2%"]].map((x,i)=>`<div class="metric"><small>${x[0]} ⓘ</small><strong>${x[1]}</strong><em class="good">${i===0?"↑ 12,8%":"↑ 4,6%"} so với hôm qua</em></div>`).join("")}</div></section>
@@ -328,16 +329,48 @@
     function productRows(list){return list.map(p=>`<tr><td><span class="product-thumb">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="">`:escapeHtml(p.icon||"📦")}</span>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td><td><span class="status ${p.status==="Đang bán"?"ok":""}">${escapeHtml(p.status)}</span></td><td><button class="link" onclick="editProduct(${escapeHtml(JSON.stringify(p.id))})">Sửa</button><button class="link danger" onclick="deleteProduct(${escapeHtml(JSON.stringify(p.id))})">Xóa</button></td></tr>`).join("")||'<tr><td colspan="6">Chưa có sản phẩm nào trong shop.</td></tr>'}
     function filterProducts(value){const filtered=inventory.filter(p=>p.name.toLowerCase().includes(value.toLowerCase()));document.getElementById("productRows").innerHTML=productRows(filtered)}
     function filterStatus(value){const filtered=inventory.filter(p=>!value||p.status===value);document.getElementById("productRows").innerHTML=productRows(filtered)}
-    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions()}</select><small class="hint">Chọn loại cụ thể, ví dụ “Điện thoại”, để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImage">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn ảnh sản phẩm <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label></div><small class="hint">Ảnh tối đa 5 MB.</small></div></div><div class="field"><label for="pVideo">Video sản phẩm</label><div class="upload"><label>＋ Chọn video MP4/WebM <input id="pVideo" type="file" accept="video/mp4,video/webm"></label></div><small class="hint">Không bắt buộc · Tối đa 50 MB.</small></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng"></textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
+    function getProductImageUrls(product){const urls=Array.isArray(product.image_urls)?product.image_urls.filter(url=>typeof url==="string"&&url):[];if(product.image_url&&!urls.includes(product.image_url))urls.unshift(product.image_url);return [...new Set(urls)]}
+    function prepareProductImages(urls){for(const item of productImageItems)if(item.url.startsWith("blob:"))URL.revokeObjectURL(item.url);productImageItems=(urls||[]).map(url=>({url,file:null}))}
+    function productImagePreviewMarkup(){return productImageItems.length?`<div class="product-image-preview-grid">${productImageItems.map((item,index)=>`<div class="product-image-preview-item"><img src="${escapeHtml(item.url)}" alt="Ảnh sản phẩm ${index+1}"><button type="button" aria-label="Xóa ảnh ${index+1}" onclick="removeProductImage(${index})">×</button></div>`).join("")}</div>`:""}
+    function renderProductImagePreviews(){const preview=document.getElementById("pImagesPreview");if(preview)preview.innerHTML=productImagePreviewMarkup()}
+    function previewProductImages(input){
+      const files=Array.from(input.files||[]);
+      input.value="";
+      if(!files.length)return;
+      if(files.some(file=>!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))){notify("Chọn ảnh JPG, PNG, WebP hoặc GIF.");return}
+      if(files.some(file=>file.size>5*1024*1024)){notify("Mỗi ảnh sản phẩm không được vượt quá 5 MB.");return}
+      const additions=files.filter(file=>!productImageItems.some(item=>item.file&&item.file.name===file.name&&item.file.size===file.size&&item.file.lastModified===file.lastModified));
+      if(productImageItems.length+additions.length>9){notify("Mỗi sản phẩm tải tối đa 9 ảnh.");return}
+      for(const file of additions)productImageItems.push({url:URL.createObjectURL(file),file});
+      renderProductImagePreviews();
+    }
+    function removeProductImage(index){const [item]=productImageItems.splice(index,1);if(item&&item.url.startsWith("blob:"))URL.revokeObjectURL(item.url);renderProductImagePreviews()}
+    function clearProductMediaPreviews(){prepareProductImages([]);if(productVideoPreviewUrl&&productVideoPreviewUrl.startsWith("blob:"))URL.revokeObjectURL(productVideoPreviewUrl);productVideoPreviewUrl=""}
+    function productMediaPreviewMarkup(url,kind){if(!url)return "";const safeUrl=escapeHtml(url);return kind==="video"?`<video src="${safeUrl}" controls playsinline preload="metadata">Trình duyệt không hỗ trợ phát video.</video>`:""}
+    function clearProductVideoPreview(){if(productVideoPreviewUrl&&productVideoPreviewUrl.startsWith("blob:"))URL.revokeObjectURL(productVideoPreviewUrl);productVideoPreviewUrl=""}
+    function previewProductMedia(input,kind){
+      const file=input.files&&input.files[0];
+      if(!file)return;
+      const allowed=kind==="image"?["image/jpeg","image/png","image/webp","image/gif"]:["video/mp4","video/webm"];
+      const maxSize=kind==="image"?5*1024*1024:50*1024*1024;
+      if(!allowed.includes(file.type)){notify("Video chỉ hỗ trợ định dạng MP4 hoặc WebM.");input.value="";clearProductVideoPreview();document.getElementById("pVideoPreview").innerHTML=productMediaPreviewMarkup(input.dataset.existingUrl||"",kind);return}
+      if(file.size>maxSize){notify("Video sản phẩm không được vượt quá 50 MB.");input.value="";clearProductVideoPreview();document.getElementById("pVideoPreview").innerHTML=productMediaPreviewMarkup(input.dataset.existingUrl||"",kind);return}
+      clearProductVideoPreview();
+      const url=URL.createObjectURL(file);
+      productVideoPreviewUrl=url;
+      document.getElementById("pVideoPreview").innerHTML=productMediaPreviewMarkup(url,kind);
+    }
+    function addProductPage(){return `<div class="page-header"><h1>Thêm sản phẩm mới</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" placeholder="Nhập tên sản phẩm"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions()}</select><small class="hint">Chọn loại cụ thể, ví dụ “Điện thoại”, để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required placeholder="129000"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required placeholder="100"></div><div class="field"><label for="pImages">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn nhiều ảnh <input id="pImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewProductImages(this)"></label></div><div class="product-media-preview" id="pImagesPreview">${productImagePreviewMarkup()}</div><small class="hint">Tối đa 9 ảnh, mỗi ảnh không quá 5 MB. Có thể chọn thêm ảnh nhiều lần.</small></div></div><div class="field"><label for="pVideo">Video sản phẩm</label><div class="upload"><label>＋ Chọn video MP4/WebM <input id="pVideo" type="file" accept="video/mp4,video/webm" onchange="previewProductMedia(this,'video')"></label></div><div class="product-media-preview" id="pVideoPreview"></div><small class="hint">Không bắt buộc · Tối đa 50 MB. Nên dùng MP4 H.264 + AAC hoặc WebM VP8/VP9; MP4 H.265/HEVC có thể không phát trên trình duyệt.</small></div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng"></textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000" placeholder="Thông tin chi tiết sản phẩm..."></textarea></div><button class="primary">Đăng sản phẩm</button></form></section>`}
     function editProductPage(){
       const product=inventory.find(item=>String(item.id)===String(editingProductId));
       if(!product){editingProductId=null;return productsPage()}
       const currentVariants=Array.isArray(product.variants)?product.variants.join(", "):"";
-      return `<div class="page-header"><h1>Chỉnh sửa sản phẩm</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" value="${escapeHtml(product.name)}"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions(product.category)}</select><small class="hint">Chọn loại cụ thể để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required value="${Number(product.price)}"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required value="${Number(product.stock)}"></div><div class="field"><label for="pImage">Thay ảnh sản phẩm</label><div class="upload"><label>＋ Chọn ảnh mới <input id="pImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label></div><small class="hint">${product.image_url?`Ảnh hiện tại: <a href="${escapeHtml(product.image_url)}" target="_blank" rel="noopener noreferrer">Xem ảnh</a>. `:""}Chọn ảnh mới nếu muốn thay, tối đa 5 MB.</small></div></div><div class="field"><label for="pVideo">Video sản phẩm</label><div class="upload"><label>＋ Chọn video mới <input id="pVideo" type="file" accept="video/mp4,video/webm"></label></div><small class="hint">${product.video_url?`Video hiện tại: <a href="${escapeHtml(product.video_url)}" target="_blank" rel="noopener noreferrer">Xem video</a>. `:""}Video MP4/WebM, tối đa 50 MB. Bỏ trống để giữ video hiện tại.</small>${product.video_url?'<label style="display:block;margin-top:8px"><input id="pVideoRemove" type="checkbox"> Xóa video hiện tại khi lưu</label>':""}</div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng">${escapeHtml(currentVariants)}</textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000">${escapeHtml(product.description||"")}</textarea></div><button class="primary">Lưu thay đổi</button></form></section>`;
+      return `<div class="page-header"><h1>Chỉnh sửa sản phẩm</h1><button class="secondary" onclick="goBack()">← Quay lại</button></div><section class="card page-box"><form class="seller-form" onsubmit="publishProduct(event)"><div class="field"><label for="pName">Tên sản phẩm *</label><input id="pName" required maxlength="120" value="${escapeHtml(product.name)}"></div><div class="field-row"><div class="field"><label for="pCategory">Danh mục sản phẩm *</label><select id="pCategory" required>${productCategoryOptions(product.category)}</select><small class="hint">Chọn loại cụ thể để khách dễ tìm sản phẩm.</small></div><div class="field"><label for="pPrice">Giá bán *</label><input id="pPrice" type="number" min="1000" required value="${Number(product.price)}"></div></div><div class="field-row"><div class="field"><label for="pStock">Số lượng tồn kho *</label><input id="pStock" type="number" min="0" required value="${Number(product.stock)}"></div><div class="field"><label for="pImages">Ảnh sản phẩm *</label><div class="upload"><label>＋ Chọn nhiều ảnh <input id="pImages" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewProductImages(this)"></label></div><div class="product-media-preview" id="pImagesPreview">${productImagePreviewMarkup()}</div><small class="hint">Tối đa 9 ảnh, mỗi ảnh không quá 5 MB. Chọn thêm ảnh hoặc xóa ảnh cũ ngay trên hình.</small></div></div><div class="field"><label for="pVideo">Video sản phẩm</label><div class="upload"><label>＋ Chọn video mới <input id="pVideo" type="file" accept="video/mp4,video/webm" data-existing-url="${escapeHtml(product.video_url||"")}" onchange="previewProductMedia(this,'video')"></label></div><div class="product-media-preview" id="pVideoPreview">${productMediaPreviewMarkup(product.video_url||"","video")}</div><small class="hint">MP4 H.264 + AAC hoặc WebM VP8/VP9, tối đa 50 MB. MP4 H.265/HEVC có thể không phát; bỏ trống để giữ video hiện tại.</small>${product.video_url?'<label style="display:block;margin-top:8px"><input id="pVideoRemove" type="checkbox"> Xóa video hiện tại khi lưu</label>':""}</div><div class="field"><label for="pVariants">Phân loại hàng</label><textarea id="pVariants" maxlength="1000" placeholder="Ví dụ: 128GB, 256GB, Đen, Trắng">${escapeHtml(currentVariants)}</textarea><small class="hint">Nhập các lựa chọn, ngăn cách bằng dấu phẩy hoặc xuống dòng.</small></div><div class="field"><label for="pDescription">Mô tả sản phẩm</label><textarea id="pDescription" maxlength="2000">${escapeHtml(product.description||"")}</textarea></div><button class="primary">Lưu thay đổi</button></form></section>`;
     }
     function editProduct(id){
       const product=inventory.find(item=>String(item.id)===String(id));
       if(!product){notify("Không tìm thấy sản phẩm cần sửa.");return}
+      prepareProductImages(getProductImageUrls(product));
       editingProductId=product.id;
       go("edit-product");
     }
@@ -350,12 +383,12 @@
         if(error)throw error;
         inventory=inventory.filter(item=>String(item.id)!==String(product.id));
         if(String(editingProductId)===String(product.id))editingProductId=null;
-        const imagePath=sellerAssetStoragePath(product.image_url);
+        const imagePaths=[...new Set(getProductImageUrls(product).map(sellerAssetStoragePath).filter(Boolean))];
         const videoPath=sellerAssetStoragePath(product.video_url);
         let cleanupWarning=false;
-        if(imagePath&&!await removeSellerAsset(imagePath,"Không thể dọn ảnh sau khi xóa sản phẩm:"))cleanupWarning=true;
+        for(const imagePath of imagePaths)if(!await removeSellerAsset(imagePath,"Không thể dọn ảnh sau khi xóa sản phẩm:"))cleanupWarning=true;
         if(videoPath&&!await removeSellerAsset(videoPath,"Không thể dọn video sau khi xóa sản phẩm:"))cleanupWarning=true;
-        if(activePage==="edit-product"){activePage="products";updateActiveNavigation(activePage)}
+        if(activePage==="edit-product"){clearProductMediaPreviews();activePage="products";updateActiveNavigation(activePage)}
         render();
         notify(cleanupWarning?"Đã xóa sản phẩm, nhưng chưa dọn được tệp media.":"Đã xóa sản phẩm khỏi Cloud.");
       }catch(error){console.error("Không thể xóa sản phẩm:",error);notify("Xóa sản phẩm thất bại: "+(error.message||"Hãy kiểm tra kết nối và cấu hình Supabase."))}
@@ -389,29 +422,32 @@
       const category=document.getElementById("pCategory").value;
       const description=document.getElementById("pDescription").value.trim();
       const variants=[...new Set(document.getElementById("pVariants").value.split(/[,\n;]/).map(value=>value.trim()).filter(Boolean))];
-      const file=document.getElementById("pImage").files[0];
+      const imageFiles=productImageItems.filter(item=>item.file).map(item=>item.file);
       const videoFile=document.getElementById("pVideo").files[0];
       const removeVideoInput=document.getElementById("pVideoRemove"),removeVideo=Boolean(removeVideoInput&&removeVideoInput.checked);
       const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
       const videoExtensions={"video/mp4":"mp4","video/webm":"webm"};
-      if(!isEditing&&!file){notify("Chọn ảnh sản phẩm trước khi đăng.");return}
+      if(!productImageItems.length){notify("Chọn ít nhất một ảnh sản phẩm.");return}
+      if(productImageItems.length>9){notify("Mỗi sản phẩm tải tối đa 9 ảnh.");return}
       if(variants.length>50||variants.some(value=>value.length>80)){notify("Phân loại hàng tối đa 50 lựa chọn, mỗi lựa chọn không quá 80 ký tự.");return}
-      if(file&&!extensions[file.type]){notify("Chọn ảnh JPG, PNG, WebP hoặc GIF.");return}
-      if(file&&file.size>5*1024*1024){notify("Ảnh sản phẩm không được vượt quá 5 MB.");return}
+      if(imageFiles.some(file=>!extensions[file.type])){notify("Chọn ảnh JPG, PNG, WebP hoặc GIF.");return}
+      if(imageFiles.some(file=>file.size>5*1024*1024)){notify("Mỗi ảnh sản phẩm không được vượt quá 5 MB.");return}
       if(videoFile&&!videoExtensions[videoFile.type]){notify("Video chỉ hỗ trợ định dạng MP4 hoặc WebM.");return}
       if(videoFile&&videoFile.size>50*1024*1024){notify("Video sản phẩm không được vượt quá 50 MB.");return}
       const storage=supabaseClient.storage.from("product-images");
       const uploadedPaths=[];
       try{
-        let imageUrl=existingProduct?existingProduct.image_url:"";
-        let videoUrl=existingProduct&&!removeVideo?existingProduct.video_url||"":"";
-        if(file){
-          const objectPath=`${currentSeller.id}/${crypto.randomUUID()}.${extensions[file.type]}`;
-          const {data:uploaded,error:uploadError}=await storage.upload(objectPath,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+        const imageUrls=[];
+        for(const item of productImageItems){
+          if(!item.file){imageUrls.push(item.url);continue}
+          const objectPath=`${currentSeller.id}/${crypto.randomUUID()}.${extensions[item.file.type]}`;
+          const {data:uploaded,error:uploadError}=await storage.upload(objectPath,item.file,{cacheControl:"3600",contentType:item.file.type,upsert:false});
           if(uploadError)throw uploadError;
           uploadedPaths.push(uploaded.path);
-          imageUrl=storage.getPublicUrl(uploaded.path).data.publicUrl;
+          imageUrls.push(storage.getPublicUrl(uploaded.path).data.publicUrl);
         }
+        const imageUrl=imageUrls[0]||"";
+        let videoUrl=existingProduct&&!removeVideo?existingProduct.video_url||"":"";
         if(videoFile){
           const objectPath=`${currentSeller.id}/videos/${crypto.randomUUID()}.${videoExtensions[videoFile.type]}`;
           const {data:uploaded,error:uploadError}=await storage.upload(objectPath,videoFile,{cacheControl:"3600",contentType:videoFile.type,upsert:false});
@@ -419,7 +455,7 @@
           uploadedPaths.push(uploaded.path);
           videoUrl=storage.getPublicUrl(uploaded.path).data.publicUrl;
         }
-        const values={name,price,category,image_url:imageUrl,video_url:videoUrl,stock,seller_name:currentShop.name,description,variants};
+        const values={name,price,category,image_url:imageUrl,image_urls:imageUrls,video_url:videoUrl,stock,seller_name:currentShop.name,description,variants};
         const {data:product,error}=isEditing
           ?await supabaseClient.from("products").update(values).eq("id",editingProductId).eq("seller_id",currentSeller.id).select().single()
           :await supabaseClient.from("products").insert({...values,seller_id:currentSeller.id}).select().single();
@@ -427,9 +463,13 @@
           throw error;
         }
         let cleanupWarning=false;
-        if(isEditing&&file){
-          const oldImagePath=sellerAssetStoragePath(existingProduct.image_url);
-          if(oldImagePath)cleanupWarning=!await removeSellerAsset(oldImagePath,"Không thể dọn ảnh cũ sau khi thay ảnh sản phẩm:");
+        if(isEditing){
+          const retainedImageUrls=new Set(imageUrls);
+          for(const oldImageUrl of getProductImageUrls(existingProduct)){
+            if(retainedImageUrls.has(oldImageUrl))continue;
+            const oldImagePath=sellerAssetStoragePath(oldImageUrl);
+            if(oldImagePath&&!await removeSellerAsset(oldImagePath,"Không thể dọn ảnh cũ sau khi thay ảnh sản phẩm:"))cleanupWarning=true;
+          }
         }
         if(isEditing&&(videoFile||removeVideo)){
           const oldVideoPath=sellerAssetStoragePath(existingProduct.video_url);
@@ -447,7 +487,7 @@
         });
         inventory=inventory.filter((item,index)=>index===0||String(item.id)!==String(product.id));
         editingProductId=null;
-        notify(cleanupWarning?"Đã cập nhật sản phẩm, nhưng chưa dọn được ảnh cũ.":"Đã "+(isEditing?"cập nhật":"đăng")+" sản phẩm lên Cloud.");
+        notify(cleanupWarning?"Đã cập nhật sản phẩm, nhưng chưa dọn được tệp media cũ.":"Đã "+(isEditing?"cập nhật":"đăng")+" sản phẩm lên Cloud.");
         go("products");
       }catch(error){
         for(const path of uploadedPaths)await removeSellerAsset(path,"Không thể dọn tệp mới sau khi lưu sản phẩm thất bại:");
