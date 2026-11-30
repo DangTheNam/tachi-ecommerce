@@ -36,14 +36,10 @@ async function addProductToCloud(productObj) {
 // Hàm 3: Gửi đơn hàng từ khách mua lên Cloud
 async function createOrderOnCloud(orderObj) {
     const { data, error } = await supabaseClient
-        .from('orders')
-        .insert([orderObj])
+        .from('customer_orders')
+        .insert(Array.isArray(orderObj) ? orderObj : [orderObj])
         .select();
 
-    if (error) {
-        alert('Đặt hàng thất bại: ' + error.message);
-        return null;
-    }
-    alert('Đặt hàng thành công! Đơn hàng đã lưu trên hệ thống.');
+    if (error) throw error;
     return data;
 }
